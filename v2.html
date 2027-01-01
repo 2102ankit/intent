@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lumen — Light Mode Portrait Mockup</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: {
+            paper: '#F7F6F2',
+            surface: '#FFFFFF',
+            line: '#EAE6DF',
+            ink: '#1A1A1A',
+            muted: '#6E6B65',
+            film: '#E85D04',
+            sage: '#2D6A4F'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #EAE8E3;
+      color: #1A1A1A;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Strict portrait iPhone 15/16 frame on desktop, full-bleed on small phones */
+    .phone-frame {
+      width: 390px;
+      height: 844px;
+      max-height: 96vh;
+      border-radius: 44px;
+      background-color: #F7F6F2;
+      box-shadow:
+        0 28px 70px -18px rgba(26, 26, 26, 0.22),
+        0 0 0 10px #1C1C1E,
+        0 0 0 11px rgba(255, 255, 255, 0.14);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 430px) {
+      body { background-color: #F7F6F2; }
+      .phone-frame {
+        width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .status-bar-desktop { display: none !important; }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Relaxed, candid two-column masonry */
+    .masonry-grid {
+      column-count: 2;
+      column-gap: 10px;
+    }
+    .masonry-card {
+      break-inside: avoid;
+      margin-bottom: 10px;
+    }
+
+    /* Subtle analog film grain + slightly imperfect warm tone for casual feel */
+    .candid-photo {
+      filter: contrast(0.96) saturate(0.88) brightness(0.99);
+    }
+    .grain-overlay {
+      background-image: radial-gradient(rgba(0,0,0,0.06) 1px, transparent 0);
+      background-size: 4px 4px;
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    @keyframes shutterFlash {
+      0% { opacity: 0.92; }
+      100% { opacity: 0; }
+    }
+    .flash-now {
+      animation: shutterFlash 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Strict Centered Portrait Phone Frame (390 x 844) -->
+  <div class="phone-frame">
+
+    <!-- iOS-style Minimal Status Bar -->
+    <div class="status-bar-desktop shrink-0 flex items-center justify-between px-7 pt-3.5 pb-1.5 bg-paper text-[12px] font-semibold text-ink select-none z-20">
+      <span>9:41</span>
+      <div class="w-[100px] h-[26px] bg-black rounded-full"></div>
+      <div class="flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <div class="w-[22px] h-[11px] rounded-[3px] border border-ink/60 p-[1.5px] flex items-center">
+          <div class="w-[15px] h-full bg-ink rounded-[1px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shutter Flash -->
+    <div id="shutterFlash" class="pointer-events-none absolute inset-0 bg-white opacity-0 z-50"></div>
+
+    <!-- Subtle Toast (No alert()) -->
+    <div id="toast" class="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-all duration-200 -translate-y-1">
+      <div class="px-3.5 py-2 rounded-full bg-ink text-white text-[11px] font-medium shadow-lg whitespace-nowrap flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-film"></span>
+        <span id="toastMsg">Posted to Circle</span>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: WALL (DEFAULT) ==================== -->
+    <section id="tab-wall" class="tab-view flex-1 flex flex-col overflow-hidden bg-paper">
+      <!-- Header -->
+      <header class="px-4 pt-2 pb-2.5 shrink-0 bg-paper/95 backdrop-blur-sm border-b border-line/70">
+        <div class="flex items-baseline justify-between mb-2.5">
+          <div>
+            <h1 class="text-[22px] font-bold tracking-tight text-ink leading-none">Lumen<span class="text-film">.</span></h1>
+            <p class="text-[11px] text-muted mt-1">14 candid moments · E2EE private wall</p>
+          </div>
+          <button onclick="switchTab('camera')" class="px-3 py-1.5 rounded-full bg-ink text-white text-[11px] font-medium flex items-center gap-1.5 active:scale-95 transition">
+            <span>+ Snap</span>
+          </button>
+        </div>
+
+        <!-- Circle Filter Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button onclick="setFilter(this, 'All')" class="filter-pill px-3 py-1 rounded-full bg-ink text-white text-[11px] font-medium shrink-0 transition">All Circles</button>
+          <button onclick="setFilter(this, 'Gym Crew')" class="filter-pill px-3 py-1 rounded-full bg-surface border border-line text-muted text-[11px] font-medium shrink-0 transition">Gym Crew</button>
+          <button onclick="setFilter(this, 'Trip Crew')" class="filter-pill px-3 py-1 rounded-full bg-surface border border-line text-muted text-[11px] font-medium shrink-0 transition">Trip Crew</button>
+          <button onclick="setFilter(this, 'College')" class="filter-pill px-3 py-1 rounded-full bg-surface border border-line text-muted text-[11px] font-medium shrink-0 transition">College</button>
+          <button onclick="setFilter(this, 'Family')" class="filter-pill px-3 py-1 rounded-full bg-surface border border-line text-muted text-[11px] font-medium shrink-0 transition">Family</button>
+        </div>
+      </header>
+
+      <!-- Scrollable Packed Two-Column Masonry Wall -->
+      <div class="flex-1 overflow-y-auto no-scrollbar px-3 pt-3 pb-5">
+        <div id="masonryGrid" class="masonry-grid"></div>
+        <p class="text-center text-[10px] text-muted py-4">That's everything for today · Older moments dissolve cleanly.</p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CAMERA ==================== -->
+    <section id="tab-camera" class="tab-view hidden flex-1 flex-col overflow-hidden bg-paper">
+      <header class="px-4 pt-2 pb-2 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-[18px] font-bold text-ink tracking-tight">Capture</h2>
+          <p id="replyModeText" class="text-[11px] text-muted">Relaxed, unedited, zero AI filters</p>
+        </div>
+        <button onclick="cycleScene()" class="px-2.5 py-1 rounded-full bg-surface border border-line text-[11px] font-medium text-ink">
+          Switch Scene
+        </button>
+      </header>
+
+      <!-- Viewfinder Card -->
+      <div class="relative mx-3 flex-1 min-h-0 rounded-[26px] overflow-hidden bg-zinc-200 border border-line shadow-sm">
+        <img id="cameraPreview" src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=640&q=70" alt="Camera preview" class="candid-photo w-full h-full object-cover" />
+        <div class="grain-overlay absolute inset-0"></div>
+
+        <!-- Live badge -->
+        <div class="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface/90 border border-line text-[10px] font-medium text-ink shadow-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+          <span>Live Lens</span>
+        </div>
+
+        <!-- Active Vibe Tag -->
+        <div id="activeVibeBadge" class="hidden absolute top-3 right-3 px-2.5 py-1 rounded-full bg-film text-white text-[10px] font-semibold shadow-sm"></div>
+
+        <!-- Translucent 1-line caption input -->
+        <div class="absolute bottom-3 inset-x-3">
+          <input id="captionField" type="text" maxlength="65" placeholder="Add a quick 1-line caption..." class="w-full px-3.5 py-2.5 rounded-2xl bg-black/55 backdrop-blur-md text-[12px] text-white placeholder-white/75 focus:outline-none focus:ring-2 focus:ring-film" />
+        </div>
+      </div>
+
+      <!-- Controls Deck -->
+      <div class="px-3.5 pt-3 pb-3 space-y-2.5 shrink-0 bg-paper">
+        <!-- Passive Vibe Chips (Pull, not push) -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <span class="text-[10px] font-medium text-muted pr-1 shrink-0">Vibe:</span>
+          <button onclick="pickVibe(this, 'Post-Workout')" class="vibe-btn px-2.5 py-1 rounded-full bg-surface border border-line text-[11px] text-muted shrink-0 transition">Post-Workout</button>
+          <button onclick="pickVibe(this, 'Coffee')" class="vibe-btn px-2.5 py-1 rounded-full bg-surface border border-line text-[11px] text-muted shrink-0 transition">Coffee</button>
+          <button onclick="pickVibe(this, 'Desk Check')" class="vibe-btn px-2.5 py-1 rounded-full bg-surface border border-line text-[11px] text-muted shrink-0 transition">Desk Check</button>
+          <button onclick="pickVibe(this, 'Currently Eating')" class="vibe-btn px-2.5 py-1 rounded-full bg-surface border border-line text-[11px] text-muted shrink-0 transition">Currently Eating</button>
+          <button onclick="pickVibe(this, 'Walk')" class="vibe-btn px-2.5 py-1 rounded-full bg-surface border border-line text-[11px] text-muted shrink-0 transition">Walk</button>
+        </div>
+
+        <!-- Circle Selector -->
+        <div class="flex items-center justify-center gap-1.5">
+          <button onclick="pickCircle(this, 'Gym Crew')" class="circle-btn px-2.5 py-1 rounded-full bg-ink text-white text-[10px] font-medium transition">Gym Crew</button>
+          <button onclick="pickCircle(this, 'Trip Crew')" class="circle-btn px-2.5 py-1 rounded-full bg-surface border border-line text-muted text-[10px] font-medium transition">Trip Crew</button>
+          <button onclick="pickCircle(this, 'College')" class="circle-btn px-2.5 py-1 rounded-full bg-surface border border-line text-muted text-[10px] font-medium transition">College</button>
+          <button onclick="pickCircle(this, 'Family')" class="circle-btn px-2.5 py-1 rounded-full bg-surface border border-line text-muted text-[10px] font-medium transition">Family</button>
+        </div>
+
+        <!-- Shutter Action Row -->
+        <div class="flex items-center justify-between px-4 pt-0.5">
+          <!-- Library Upload -->
+          <label for="libraryFile" class="px-3 py-2 rounded-xl bg-surface border border-line text-[11px] font-medium text-ink cursor-pointer hover:border-ink/40 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Library
+          </label>
+          <input id="libraryFile" type="file" accept="image/*" class="hidden" onchange="uploadFromLibrary(event)" />
+
+          <!-- Capture Live Shutter -->
+          <button onclick="captureLive()" aria-label="Capture Live" class="w-16 h-16 rounded-full border-[3px] border-ink p-1 flex items-center justify-center active:scale-95 transition">
+            <div class="w-full h-full rounded-full bg-film hover:bg-ink transition"></div>
+          </button>
+
+          <button onclick="captureQuickLive()" class="px-3 py-2 rounded-xl bg-surface border border-line text-[11px] font-medium text-ink hover:border-ink/40 transition">
+            Instant
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SPACES ==================== -->
+    <section id="tab-spaces" class="tab-view hidden flex-1 flex-col overflow-y-auto no-scrollbar bg-paper px-4 pt-2 pb-5 space-y-4">
+      <div>
+        <h2 class="text-[22px] font-bold tracking-tight text-ink">Spaces</h2>
+        <p class="text-[11px] text-muted mt-0.5">Opt-in open spaces. Zero passive GPS tracking.</p>
+      </div>
+
+      <!-- Friends-Only Nearby Radar -->
+      <div class="p-4 rounded-2xl bg-surface border border-line space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 class="text-[13px] font-semibold text-ink">Friends-Only Nearby Radar (2h)</h3>
+            <p class="text-[11px] text-muted mt-0.5">Only existing Circles see if you're nearby. Never strangers.</p>
+          </div>
+          <button id="radarBtn" onclick="toggleRadar()" class="w-11 h-6 rounded-full bg-line p-0.5 transition-colors flex items-center shrink-0">
+            <div id="radarKnob" class="w-5 h-5 rounded-full bg-white shadow-sm transform transition-transform"></div>
+          </button>
+        </div>
+
+        <div id="radarCard" class="hidden p-3 rounded-xl bg-paper border border-line flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-film/15 text-film text-xs font-bold flex items-center justify-center">R</div>
+            <div>
+              <p class="text-[12px] font-semibold text-ink">Rohan · Trip Crew</p>
+              <p class="text-[10px] text-muted">~400m away · Active for 1h 58m</p>
+            </div>
+          </div>
+          <button onclick="showToast('Waved at Rohan 👋')" class="px-3 py-1 rounded-full bg-ink text-white text-[10px] font-medium">Wave</button>
+        </div>
+      </div>
+
+      <!-- Ephemeral Place Bubbles -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">Ephemeral Place Bubbles</h3>
+          <span class="text-[10px] text-muted">Auto-dissolve 12am</span>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-surface border border-line flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[13px] font-semibold text-ink">Mulund Run Club</p>
+            <p class="text-[11px] text-muted">14 photos · dissolves 12am</p>
+          </div>
+          <button onclick="joinBubble(this, 'Mulund Run Club')" class="px-3 py-1.5 rounded-full bg-paper border border-line text-[11px] font-medium text-ink shrink-0 transition">Join Wall</button>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-surface border border-line flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[13px] font-semibold text-ink">Carter Rd Sunset</p>
+            <p class="text-[11px] text-muted">28 photos · open public bubble</p>
+          </div>
+          <button onclick="joinBubble(this, 'Carter Rd Sunset')" class="px-3 py-1.5 rounded-full bg-paper border border-line text-[11px] font-medium text-ink shrink-0 transition">Join Wall</button>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-surface border border-line flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[13px] font-semibold text-ink">College Fest Lawn</p>
+            <p class="text-[11px] text-muted">42 photos · dissolves 12am</p>
+          </div>
+          <button onclick="joinBubble(this, 'College Fest Lawn')" class="px-3 py-1.5 rounded-full bg-paper border border-line text-[11px] font-medium text-ink shrink-0 transition">Join Wall</button>
+        </div>
+      </div>
+
+      <!-- QR Drop-In Card -->
+      <div class="p-4 rounded-2xl bg-surface border border-line flex items-center gap-3.5">
+        <div class="w-16 h-16 rounded-xl bg-paper border border-line p-1.5 shrink-0 flex items-center justify-center">
+          <svg viewBox="0 0 100 100" class="w-full h-full fill-ink">
+            <rect x="0" y="0" width="32" height="32" rx="4"/><rect x="6" y="6" width="20" height="20" rx="2" fill="#F7F6F2"/><rect x="11" y="11" width="10" height="10" rx="1"/>
+            <rect x="68" y="0" width="32" height="32" rx="4"/><rect x="74" y="6" width="20" height="20" rx="2" fill="#F7F6F2"/><rect x="79" y="11" width="10" height="10" rx="1"/>
+            <rect x="0" y="68" width="32" height="32" rx="4"/><rect x="6" y="74" width="20" height="20" rx="2" fill="#F7F6F2"/><rect x="11" y="79" width="10" height="10" rx="1"/>
+            <rect x="40" y="10" width="10" height="10"/><rect x="52" y="24" width="10" height="10"/>
+            <rect x="40" y="40" width="20" height="20" rx="3" fill="#E85D04"/>
+            <rect x="12" y="44" width="18" height="10"/><rect x="70" y="42" width="20" height="12"/>
+            <rect x="42" y="70" width="12" height="16"/><rect x="68" y="68" width="22" height="22" rx="3"/>
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h3 class="text-[13px] font-semibold text-ink">QR Drop-In Totem</h3>
+          <p class="text-[11px] text-muted mt-0.5 leading-snug">Scan into house parties or weddings with zero location permission.</p>
+          <button onclick="showToast('QR code copied for sharing')" class="mt-2 text-[11px] font-semibold text-film">Share Invite Link →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PROFILE / HOME ==================== -->
+    <section id="tab-profile" class="tab-view hidden flex-1 flex-col overflow-y-auto no-scrollbar bg-paper px-4 pt-2 pb-5 space-y-4">
+      <!-- Header -->
+      <div class="flex items-center gap-3.5 pt-1">
+        <div class="w-14 h-14 rounded-2xl bg-ink text-white flex items-center justify-center text-xl font-bold shrink-0">
+          A
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-[18px] font-bold text-ink leading-none">Ankit</h2>
+            <span class="px-2 py-0.5 rounded-full bg-sage/10 text-sage text-[10px] font-semibold">Human Proof</span>
+          </div>
+          <p class="text-[11px] text-muted mt-1">4 private Circles · No public profile</p>
+        </div>
+      </div>
+
+      <!-- Zero-AI-Training & E2EE Pledge -->
+      <div class="p-4 rounded-2xl bg-surface border border-line space-y-1.5">
+        <div class="flex items-center gap-1.5 text-[12px] font-semibold text-ink">
+          <svg class="w-4 h-4 text-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          Zero-AI-Training & E2EE Pledge
+        </div>
+        <p class="text-[11px] text-muted leading-relaxed">
+          Your moments are encrypted end-to-end, never scraped, and never used to train AI models. No follower counts. No likes scoreboard.
+        </p>
+      </div>
+
+      <!-- iOS Home Screen Widget Preview -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">iOS Home Screen Widget</h3>
+          <span class="text-[10px] text-muted">Live preview</span>
+        </div>
+        <div class="p-3 rounded-[26px] bg-surface border border-line shadow-sm flex items-center gap-3 cursor-pointer" onclick="switchTab('camera')">
+          <img id="widgetPhoto" src="" class="candid-photo w-[74px] h-[74px] rounded-[18px] object-cover border border-line shrink-0" alt="Widget photo" />
+          <div class="min-w-0 flex-1">
+            <span id="widgetMeta" class="text-[10px] font-semibold text-film uppercase tracking-wide">Trip Crew · Live</span>
+            <p id="widgetCap" class="text-[13px] font-medium text-ink truncate mt-0.5"></p>
+            <p class="text-[10px] text-muted mt-1">Tap to snap a reply back →</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Anchored Private Vault Grid -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[11px] font-semibold uppercase tracking-wider text-muted">Anchored Private Vault</h3>
+          <span id="vaultCount" class="text-[10px] text-muted">0 saved</span>
+        </div>
+        <div id="vaultGrid" class="grid grid-cols-3 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== BOTTOM TAB BAR ==================== -->
+    <nav class="shrink-0 h-[66px] bg-surface border-t border-line px-4 flex items-center justify-around z-20 pb-1">
+      <button onclick="switchTab('wall')" data-nav="wall" class="nav-btn flex flex-col items-center gap-0.5 text-ink">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+        <span class="text-[10px] font-medium">Wall</span>
+      </button>
+      <button onclick="switchTab('camera')" data-nav="camera" class="nav-btn flex flex-col items-center gap-0.5 text-muted">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-[10px] font-medium">Camera</span>
+      </button>
+      <button onclick="switchTab('spaces')" data-nav="spaces" class="nav-btn flex flex-col items-center gap-0.5 text-muted">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-[10px] font-medium">Spaces</span>
+      </button>
+      <button onclick="switchTab('profile')" data-nav="profile" class="nav-btn flex flex-col items-center gap-0.5 text-muted">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        <span class="text-[10px] font-medium">Profile</span>
+      </button>
+    </nav>
+
+    <!-- ==================== FULL MOMENT VIEWER MODAL ==================== -->
+    <div id="viewerModal" class="hidden absolute inset-0 z-40 bg-paper flex flex-col">
+      <!-- Viewer Header -->
+      <div class="flex items-center justify-between px-4 py-3 bg-surface border-b border-line shrink-0">
+        <div class="flex items-center gap-2.5">
+          <button onclick="closeViewer()" class="w-8 h-8 rounded-full bg-paper border border-line flex items-center justify-center text-ink">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <div>
+            <p id="vCircle" class="text-[13px] font-semibold text-ink leading-tight">Gym Crew</p>
+            <p id="vTime" class="text-[10px] text-sage font-medium">Live · 2m</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="replyWithMoment()" class="px-3 py-1.5 rounded-full bg-ink text-white text-[11px] font-medium">Reply with a Moment</button>
+          <button id="vAnchorBtn" onclick="toggleAnchor()" class="w-8 h-8 rounded-full bg-paper border border-line flex items-center justify-center text-ink" title="Anchor to private vault">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Viewer Body -->
+      <div class="flex-1 overflow-y-auto no-scrollbar p-3.5 space-y-3">
+        <!-- Photo -->
+        <div class="relative rounded-2xl overflow-hidden bg-zinc-200 border border-line">
+          <img id="vImg" src="" class="candid-photo w-full max-h-[340px] object-cover" alt="Moment" />
+          <div class="grain-overlay absolute inset-0"></div>
+          <div class="absolute bottom-2.5 inset-x-2.5 px-3 py-1.5 rounded-xl bg-black/55 backdrop-blur-sm">
+            <p id="vCaption" class="text-[12px] text-white"></p>
+          </div>
+        </div>
+
+        <!-- Avatar Presence Dots -->
+        <div class="flex items-center gap-2 px-1">
+          <div id="vAvatars" class="flex -space-x-2"></div>
+          <span id="vSeen" class="text-[11px] text-muted">Seen by Rohan, Sneha, Aman</span>
+        </div>
+
+        <!-- Quick Emoji Reaction Bar -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+          <button onclick="reactEmoji('😂')" class="px-3 py-1 rounded-full bg-surface border border-line text-sm active:scale-95 transition">😂</button>
+          <button onclick="reactEmoji('☕')" class="px-3 py-1 rounded-full bg-surface border border-line text-sm active:scale-95 transition">☕</button>
+          <button onclick="reactEmoji('💪')" class="px-3 py-1 rounded-full bg-surface border border-line text-sm active:scale-95 transition">💪</button>
+          <button onclick="reactEmoji('🫶')" class="px-3 py-1 rounded-full bg-surface border border-line text-sm active:scale-95 transition">🫶</button>
+          <button onclick="reactEmoji('🔥')" class="px-3 py-1 rounded-full bg-surface border border-line text-sm active:scale-95 transition">🔥</button>
+          <button onclick="reactEmoji('😴')" class="px-3 py-1 rounded-full bg-surface border border-line text-sm active:scale-95 transition">😴</button>
+        </div>
+
+        <!-- Photo-Anchored Mini-Chat Thread -->
+        <div class="p-3.5 rounded-2xl bg-surface border border-line space-y-2.5">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-muted">Photo-Anchored Thread</p>
+          <div id="vComments" class="space-y-2 max-h-40 overflow-y-auto no-scrollbar"></div>
+          <form onsubmit="postComment(event)" class="flex items-center gap-2 pt-1">
+            <input id="commentInput" type="text" placeholder="Reply to this photo..." class="flex-1 px-3 py-2 rounded-xl bg-paper border border-line text-[12px] text-ink placeholder-muted focus:outline-none focus:border-ink" />
+            <button type="submit" class="px-3 py-2 rounded-xl bg-ink text-white text-[11px] font-medium">Send</button>
+          </form>
+        </div>
+
+        <p class="text-[10px] text-center text-muted pb-2">E2EE · Screenshot alert on iOS, blocked on Android</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Casual everyday scenes for camera switcher
+    const CAMERA_SCENES = [
+      'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=640&q=70',
+      'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=640&q=70',
+      'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=640&q=70',
+      'https://images.unsplash.com/photo-1501594907352-04cda38ebc29?auto=format&fit=crop&w=640&q=70',
+      'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=640&q=70'
+    ];
+    let sceneIndex = 0;
+    let selectedFilter = 'All';
+    let selectedCircle = 'Gym Crew';
+    let selectedVibe = '';
+    let activeMomentId = null;
+    let radarEnabled = false;
+
+    const AVATAR_COLORS = {
+      Rohan: 'bg-amber-100 text-amber-800',
+      Sneha: 'bg-rose-100 text-rose-800',
+      Aman: 'bg-sky-100 text-sky-800',
+      Mom: 'bg-emerald-100 text-emerald-800',
+      Dad: 'bg-stone-200 text-stone-800',
+      Kabir: 'bg-orange-100 text-orange-800',
+      Priya: 'bg-indigo-100 text-indigo-800',
+      You: 'bg-ink text-white'
+    };
+
+    // 14 varied-height, candid, relaxed Moments across all Circles
+    const moments = [
+      {
+        id: 1, circle: 'College', height: 'h-[205px]',
+        img: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=500&q=65',
+        caption: 'mug #2 before 10am lecture',
+        time: 'Live · 2m', isLive: true, emoji: '☕', anchored: true,
+        seenBy: ['Rohan', 'Sneha', 'Aman'],
+        comments: [{ user: 'Sneha', text: 'same here, running on caffeine' }]
+      },
+      {
+        id: 2, circle: 'Gym Crew', height: 'h-[155px]',
+        img: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=500&q=65',
+        caption: 'leg day towel check. surviving.',
+        time: 'Live · 9m', isLive: true, emoji: '💪', anchored: false,
+        seenBy: ['Rohan', 'Kabir'],
+        comments: [{ user: 'Rohan', text: 'don’t skip calves bro' }]
+      },
+      {
+        id: 3, circle: 'Family', height: 'h-[225px]',
+        img: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=500&q=65',
+        caption: 'cat fell asleep on folded laundry',
+        time: 'Earlier · 4:15 PM', isLive: false, emoji: '😴', anchored: true,
+        seenBy: ['Mom', 'Dad'],
+        comments: [{ user: 'Mom', text: 'don’t move him 😂' }]
+      },
+      {
+        id: 4, circle: 'Trip Crew', height: 'h-[175px]',
+        img: 'https://images.unsplash.com/photo-1501594907352-04cda38ebc29?auto=format&fit=crop&w=500&q=65',
+        caption: 'blurry walk back from the station',
+        time: 'Live · 18m', isLive: true, emoji: '🫶', anchored: false,
+        seenBy: ['Rohan', 'Aman', 'Kabir'],
+        comments: []
+      },
+      {
+        id: 5, circle: 'College', height: 'h-[150px]',
+        img: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=500&q=65',
+        caption: 'actual state of my desk rn',
+        time: 'Live · 24m', isLive: true, emoji: '😂', anchored: false,
+        seenBy: ['Aman', 'Priya'],
+        comments: [{ user: 'Aman', text: 'still cleaner than mine' }]
+      },
+      {
+        id: 6, circle: 'Trip Crew', height: 'h-[215px]',
+        img: 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=500&q=65',
+        caption: 'muddy shoes after yeoor trek',
+        time: 'Earlier · 1:40 PM', isLive: false, emoji: '🔥', anchored: true,
+        seenBy: ['Kabir', 'Rohan'],
+        comments: [{ user: 'Kabir', text: 'best chai at the top' }]
+      },
+      {
+        id: 7, circle: 'College', height: 'h-[180px]',
+        img: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=500&q=65',
+        caption: 'half-eaten late night noodles',
+        time: 'Earlier · 11:52 PM', isLive: false, emoji: '😋', anchored: false,
+        seenBy: ['Sneha', 'Aman'],
+        comments: [{ user: 'Sneha', text: 'save me a bowl next time' }]
+      },
+      {
+        id: 8, circle: 'Family', height: 'h-[160px]',
+        img: 'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?auto=format&fit=crop&w=500&q=65',
+        caption: 'rainy balcony window',
+        time: 'Live · 42m', isLive: true, emoji: '🌧️', anchored: false,
+        seenBy: ['Mom', 'Dad'],
+        comments: []
+      },
+      {
+        id: 9, circle: 'Gym Crew', height: 'h-[195px]',
+        img: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=500&q=65',
+        caption: 'morning 5k sneakers',
+        time: 'Earlier · 7:15 AM', isLive: false, emoji: '💪', anchored: false,
+        seenBy: ['Rohan', 'Priya'],
+        comments: []
+      },
+      {
+        id: 10, circle: 'Trip Crew', height: 'h-[165px]',
+        img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=500&q=65',
+        caption: 'carter road breeze at 6pm',
+        time: 'Earlier · 6:08 PM', isLive: false, emoji: '🫶', anchored: false,
+        seenBy: ['Sneha', 'Kabir', 'Rohan'],
+        comments: [{ user: 'Rohan', text: 'miss this spot' }]
+      },
+      {
+        id: 11, circle: 'Family', height: 'h-[190px]',
+        img: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=500&q=65',
+        caption: 'quick toast & chai breakfast',
+        time: 'Earlier · 9:05 AM', isLive: false, emoji: '☕', anchored: false,
+        seenBy: ['Mom'],
+        comments: []
+      },
+      {
+        id: 12, circle: 'College', height: 'h-[155px]',
+        img: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=500&q=65',
+        caption: 'group project chaos table',
+        time: 'Live · 1h', isLive: true, emoji: '😂', anchored: false,
+        seenBy: ['Aman', 'Sneha', 'Priya'],
+        comments: []
+      },
+      {
+        id: 13, circle: 'Trip Crew', height: 'h-[200px]',
+        img: 'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=500&q=65',
+        caption: 'highway sunrise from the backseat',
+        time: 'Earlier · 6:22 AM', isLive: false, emoji: '🔥', anchored: false,
+        seenBy: ['Kabir', 'Aman'],
+        comments: []
+      },
+      {
+        id: 14, circle: 'Gym Crew', height: 'h-[160px]',
+        img: 'https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=500&q=65',
+        caption: 'empty water bottle, time to go home',
+        time: 'Live · 1h', isLive: true, emoji: '💧', anchored: false,
+        seenBy: ['Rohan'],
+        comments: []
+      }
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('opacity-0', '-translate-y-1');
+      t.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        t.classList.add('opacity-0', '-translate-y-1');
+        t.classList.remove('opacity-100', 'translate-y-0');
+      }, 2100);
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-view').forEach(el => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      });
+      const target = document.getElementById(`tab-${name}`);
+      target.classList.remove('hidden');
+      target.classList.add('flex');
+
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const isActive = b.dataset.nav === name;
+        b.classList.toggle('text-ink', isActive);
+        b.classList.toggle('text-muted', !isActive);
+      });
+
+      if (name === 'wall') renderMasonry();
+      if (name === 'profile') renderProfile();
+    }
+
+    function setFilter(btn, filter) {
+      selectedFilter = filter;
+      document.querySelectorAll('.filter-pill').forEach(p => {
+        p.className = 'filter-pill px-3 py-1 rounded-full bg-surface border border-line text-muted text-[11px] font-medium shrink-0 transition';
+      });
+      btn.className = 'filter-pill px-3 py-1 rounded-full bg-ink text-white text-[11px] font-medium shrink-0 transition';
+      renderMasonry();
+    }
+
+    function renderAvatars(list, small = true) {
+      const sz = small ? 'w-4 h-4 text-[8px]' : 'w-5 h-5 text-[9px]';
+      return list.slice(0, 3).map(u => {
+        const cls = AVATAR_COLORS[u] || 'bg-stone-200 text-stone-800';
+        return `<div class="${sz} rounded-full ${cls} border border-white font-bold flex items-center justify-center">${u[0]}</div>`;
+      }).join('');
+    }
+
+    function renderMasonry() {
+      const grid = document.getElementById('masonryGrid');
+      const items = selectedFilter === 'All' ? moments : moments.filter(m => m.circle === selectedFilter);
+      grid.innerHTML = items.map(m => `
+        <article onclick="openViewer(${m.id})" class="masonry-card group relative rounded-[18px] overflow-hidden bg-surface border border-line shadow-[0_1px_3px_rgba(0,0,0,0.04)] cursor-pointer active:scale-[0.98] transition">
+          <div class="relative ${m.height} w-full bg-stone-200 overflow-hidden">
+            <img src="${m.img}" alt="${m.caption}" loading="lazy" class="candid-photo w-full h-full object-cover" />
+            <div class="grain-overlay absolute inset-0"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"></div>
+
+            <!-- Honest timestamp badge -->
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-surface/92 text-[9px] font-semibold text-ink flex items-center gap-1 shadow-sm">
+              <span class="w-1.5 h-1.5 rounded-full ${m.isLive ? 'bg-sage' : 'bg-film'}"></span>
+              ${m.time}
+            </span>
+
+            <!-- Reaction chip -->
+            <span class="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-surface/90 text-[10px] shadow-sm">${m.emoji}</span>
+
+            <!-- Bottom caption + Avatar Presence Dots -->
+            <div class="absolute bottom-2 inset-x-2 space-y-1.5">
+              <p class="text-[11px] font-medium text-white leading-snug line-clamp-2 drop-shadow-sm">${m.caption}</p>
+              <div class="flex items-center justify-between">
+                <div class="flex -space-x-1.5">${renderAvatars(m.seenBy, true)}</div>
+                <span class="text-[9px] text-white/85 font-medium">${m.circle}</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openViewer(id) {
+      const m = moments.find(x => x.id === id);
+      if (!m) return;
+      activeMomentId = id;
+      document.getElementById('vCircle').textContent = m.circle;
+      document.getElementById('vTime').textContent = m.time;
+      document.getElementById('vTime').className = `text-[10px] font-medium ${m.isLive ? 'text-sage' : 'text-film'}`;
+      document.getElementById('vImg').src = m.img;
+      document.getElementById('vCaption').textContent = m.caption;
+      document.getElementById('vAvatars').innerHTML = renderAvatars(m.seenBy, false);
+      document.getElementById('vSeen').textContent = `Seen by ${m.seenBy.join(', ')}`;
+      syncAnchorBtn(m.anchored);
+      renderComments(m);
+      document.getElementById('viewerModal').classList.remove('hidden');
+    }
+
+    function closeViewer() {
+      document.getElementById('viewerModal').classList.add('hidden');
+      renderMasonry();
+    }
+
+    function renderComments(m) {
+      const box = document.getElementById('vComments');
+      if (!m.comments.length) {
+        box.innerHTML = `<p class="text-[11px] text-muted italic">No replies yet. Start a quick thread.</p>`;
+        return;
+      }
+      box.innerHTML = m.comments.map(c => `
+        <div class="text-[12px] leading-snug">
+          <span class="font-semibold text-ink mr-1.5">${c.user}</span>
+          <span class="text-muted">${c.text}</span>
+        </div>
+      `).join('');
+    }
+
+    function postComment(e) {
+      e.preventDefault();
+      const input = document.getElementById('commentInput');
+      const text = input.value.trim();
+      if (!text || activeMomentId === null) return;
+      const m = moments.find(x => x.id === activeMomentId);
+      m.comments.push({ user: 'You', text });
+      input.value = '';
+      renderComments(m);
+      showToast('Reply added to thread');
+    }
+
+    function reactEmoji(emoji) {
+      const m = moments.find(x => x.id === activeMomentId);
+      if (!m) return;
+      m.emoji = emoji;
+      showToast(`Reacted ${emoji}`);
+    }
+
+    function syncAnchorBtn(anchored) {
+      const btn = document.getElementById('vAnchorBtn');
+      btn.className = anchored
+        ? 'w-8 h-8 rounded-full bg-ink text-white flex items-center justify-center'
+        : 'w-8 h-8 rounded-full bg-paper border border-line flex items-center justify-center text-ink';
+    }
+
+    function toggleAnchor() {
+      const m = moments.find(x => x.id === activeMomentId);
+      if (!m) return;
+      m.anchored = !m.anchored;
+      syncAnchorBtn(m.anchored);
+      showToast(m.anchored ? 'Saved to private vault' : 'Removed from vault');
+    }
+
+    function replyWithMoment() {
+      closeViewer();
+      document.getElementById('replyModeText').textContent = 'Replying with a Moment';
+      switchTab('camera');
+    }
+
+    function pickVibe(btn, vibe) {
+      const badge = document.getElementById('activeVibeBadge');
+      if (selectedVibe === vibe) {
+        selectedVibe = '';
+        btn.className = 'vibe-btn px-2.5 py-1 rounded-full bg-surface border border-line text-[11px] text-muted shrink-0 transition';
+        badge.classList.add('hidden');
+        return;
+      }
+      document.querySelectorAll('.vibe-btn').forEach(b => {
+        b.className = 'vibe-btn px-2.5 py-1 rounded-full bg-surface border border-line text-[11px] text-muted shrink-0 transition';
+      });
+      selectedVibe = vibe;
+      btn.className = 'vibe-btn px-2.5 py-1 rounded-full bg-film text-white text-[11px] font-medium shrink-0 transition';
+      badge.textContent = vibe;
+      badge.classList.remove('hidden');
+    }
+
+    function pickCircle(btn, circle) {
+      selectedCircle = circle;
+      document.querySelectorAll('.circle-btn').forEach(b => {
+        b.className = 'circle-btn px-2.5 py-1 rounded-full bg-surface border border-line text-muted text-[10px] font-medium transition';
+      });
+      btn.className = 'circle-btn px-2.5 py-1 rounded-full bg-ink text-white text-[10px] font-medium transition';
+    }
+
+    function cycleScene() {
+      sceneIndex = (sceneIndex + 1) % CAMERA_SCENES.length;
+      document.getElementById('cameraPreview').src = CAMERA_SCENES[sceneIndex];
+    }
+
+    function addMoment(img, isLive) {
+      const caption = document.getElementById('captionField').value.trim() || (selectedVibe ? `${selectedVibe.toLowerCase()} check` : 'right now');
+      moments.unshift({
+        id: Date.now(),
+        circle: selectedCircle,
+        height: Math.random() > 0.5 ? 'h-[195px]' : 'h-[165px]',
+        img,
+        caption,
+        time: isLive ? 'Live · Just now' : 'Earlier · Library',
+        isLive,
+        emoji: '✨',
+        anchored: false,
+        seenBy: ['You'],
+        comments: []
+      });
+      document.getElementById('captionField').value = '';
+      document.getElementById('replyModeText').textContent = 'Relaxed, unedited, zero AI filters';
+      showToast(`Added to ${selectedCircle} (${isLive ? 'Live' : 'Earlier'})`);
+      switchTab('wall');
+    }
+
+    function captureLive() {
+      const flash = document.getElementById('shutterFlash');
+      flash.classList.remove('flash-now');
+      void flash.offsetWidth;
+      flash.classList.add('flash-now');
+      setTimeout(() => addMoment(document.getElementById('cameraPreview').src, true), 150);
+    }
+
+    function captureQuickLive() {
+      cycleScene();
+      captureLive();
+    }
+
+    function uploadFromLibrary(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => addMoment(ev.target.result, false);
+      reader.readAsDataURL(file);
+    }
+
+    function toggleRadar() {
+      radarEnabled = !radarEnabled;
+      const btn = document.getElementById('radarBtn');
+      const knob = document.getElementById('radarKnob');
+      const card = document.getElementById('radarCard');
+      btn.classList.toggle('bg-sage', radarEnabled);
+      btn.classList.toggle('bg-line', !radarEnabled);
+      knob.classList.toggle('translate-x-5', radarEnabled);
+      card.classList.toggle('hidden', !radarEnabled);
+      showToast(radarEnabled ? 'Nearby Radar ON (2h)' : 'Nearby Radar OFF');
+    }
+
+    function joinBubble(btn, name) {
+      const joined = btn.dataset.joined === 'true';
+      btn.dataset.joined = (!joined).toString();
+      if (!joined) {
+        btn.textContent = 'Joined';
+        btn.className = 'px-3 py-1.5 rounded-full bg-ink text-white text-[11px] font-medium shrink-0 transition';
+        showToast(`Joined ${name}`);
+      } else {
+        btn.textContent = 'Join Wall';
+        btn.className = 'px-3 py-1.5 rounded-full bg-paper border border-line text-[11px] font-medium text-ink shrink-0 transition';
+      }
+    }
+
+    function renderProfile() {
+      const latest = moments[0];
+      document.getElementById('widgetPhoto').src = latest.img;
+      document.getElementById('widgetMeta').textContent = `${latest.circle} · ${latest.isLive ? 'Live' : 'Earlier'}`;
+      document.getElementById('widgetCap').textContent = `"${latest.caption}"`;
+
+      const saved = moments.filter(m => m.anchored);
+      document.getElementById('vaultCount').textContent = `${saved.length} saved`;
+      const grid = document.getElementById('vaultGrid');
+      grid.innerHTML = saved.map(m => `
+        <button onclick="openViewer(${m.id})" class="aspect-square rounded-xl overflow-hidden bg-surface border border-line">
+          <img src="${m.img}" alt="${m.caption}" class="candid-photo w-full h-full object-cover" />
+        </button>
+      `).join('');
+    }
+
+    // Boot
+    renderMasonry();
+    renderProfile();
+  </script>
+</body>
+</html>
