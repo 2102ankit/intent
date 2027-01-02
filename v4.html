@@ -21,72 +21,101 @@ html,body{height:100%;overflow:hidden;background:#FBFBF7;-webkit-user-select:non
 .swipe{touch-action:pan-y;cursor:grab}.swipe img{-webkit-user-drag:none;pointer-events:none}
 .count{position:absolute;right:10px;top:10px;padding:2px 8px;border-radius:10px;background:rgba(0,0,0,.35);color:rgba(255,255,255,.85);font-size:12px;font-weight:500}
 .person{display:flex;align-items:center;gap:10px;flex:none;font-size:17px;font-weight:800}
+.icon{flex:none;width:44px;height:44px;border-radius:12px;background:#fff;box-shadow:0 1px 4px rgba(20,35,31,.14);display:flex;align-items:center;justify-content:center;color:#14231F}
+.pencil{flex:none;width:40px;display:flex;align-items:center;justify-content:center}
+.one{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tile{flex:none;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px}
+.big{width:52px;height:52px;font-size:20px}.huge{width:60px;height:60px;font-size:22px;border-width:3px}
+.tick{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:#C8F560;color:#14231F;border:2px solid #FBFBF7;font-size:12px;display:flex;align-items:center;justify-content:center}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;text-align:left}.item+.item{border-top:1px solid #ECEEE7}
+.share{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font:800 13px 'Bricolage Grotesque',sans-serif;color:#14231F;text-decoration:none}.share>span{width:56px;height:56px;border-radius:50%;background:#EDEFE8;display:flex;align-items:center;justify-content:center}
+.under{position:absolute;inset:0;border-radius:16px;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.22)}.prev{visibility:hidden;pointer-events:none;z-index:1;transform:translateX(calc(-100% - 40px))}
+.icon{background:none;box-shadow:none;border-radius:0}
+.av{background:linear-gradient(160deg,#34564d,#14231F 75%);box-shadow:0 2px 6px rgba(20,35,31,.22)}
+.tile{border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 10px rgba(20,35,31,.12)}
+.lift{box-shadow:0 1px 2px rgba(20,35,31,.06),0 12px 28px -14px rgba(20,35,31,.34)}
+.main{box-shadow:0 10px 22px -10px rgba(20,35,31,.6)}
+.share>span{box-shadow:0 6px 16px -8px rgba(20,35,31,.45)}
+.glass{-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7)}
+.bar{position:sticky;top:calc(-1 * (env(safe-area-inset-top) + 12px));z-index:4;flex:none;margin:calc(-1 * (env(safe-area-inset-top) + 12px)) -10px 0;padding:calc(env(safe-area-inset-top) + 10px) 8px 8px;background:rgba(236,238,231,.78)}
+.seg{display:flex;flex:none;padding:3px;border-radius:24px;background:#E7E9E2;box-shadow:inset 0 1px 3px rgba(20,35,31,.08)}
+.seg button{flex:1;min-height:38px;border-radius:21px}
+.sheet{box-shadow:0 -12px 40px rgba(0,0,0,.22);padding-top:8px}.sheet::before{content:'';flex:none;align-self:center;width:38px;height:5px;border-radius:3px;background:#cfd3ca}
+.react{gap:4px}.react img{width:22px;height:22px;object-fit:contain}
+.pop{flex-direction:column;gap:2px;padding:8px;border-radius:24px;width:min(300px,calc(100vw - 56px))}
+.emo{display:grid;grid-template-columns:repeat(6,1fr)}.emo button{border-radius:22px;font-size:25px}
+.emo img{width:34px;height:34px;margin:auto;object-fit:contain}
+.viewer .pop{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom) + 72px)}
+button{transition:transform .12s}button:active:not(.swipe):not(.shade){transform:scale(.95)}
 </style></head>
 <body><div id="app"></div><template id="t">
 <div style="position:fixed;inset:0;overflow:hidden;background:#FBFBF7;color:#14231F;font-family:'Bricolage Grotesque',-apple-system,sans-serif;font-weight:500">
 
 <sc-if value="{{showCards}}">
-<div class="s" data-k="cards" style="background:#E9ECE3;padding-left:10px;padding-right:10px;gap:22px">
-<sc-if value="{{inCircle}}"><div class="hd" style="margin-bottom:-8px"><button onClick="{{back}}">‹ Circles</button><div style="display:flex;align-items:center;gap:8px"><button onClick="{{manage}}" aria-label="Circle members" style="display:flex;padding-left:10px"><sc-for list="{{headFaces}}" as="f"><span class="av sm" style="margin-left:-10px">{{f.i}}<sc-if value="{{f.img}}"><img src="{{f.img}}" alt=""></sc-if></span></sc-for></button><button onClick="{{manage}}" class="pill dark">+ Invite</button></div></div></sc-if>
-<h1 style="padding:0 6px;overflow-wrap:anywhere">{{title}}</h1>
-<sc-if value="{{empty}}"><p style="text-align:center;padding:32px 20px;color:#5d6b66">No photos in this circle yet.</p></sc-if>
-<sc-for list="{{cards}}" as="p"><article style="position:relative;background:#fff;border-radius:28px;padding:10px;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 10px rgba(20,35,31,.07)">
+<div class="s screen" data-k="cards" style="background:#E9ECE3;padding-left:10px;padding-right:10px;gap:18px">
+<sc-if value="{{inThread}}"><div class="hd bar glass" style="justify-content:flex-start"><button onClick="{{back}}" aria-label="Back" class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.500L8 12l6.500 6.500"></path></svg></button>
+<sc-if value="{{isGroup}}"><button onClick="{{manage}}" aria-label="Circle details" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left"><span class="tile" style="background:{{th.color}}">{{th.emoji}}</span><span style="min-width:0"><span class="one" style="font-size:20px">{{title}}</span><span class="one" style="font-size:12px;font-weight:500;color:#5d6b66">{{memberText}}</span></span></button><button onClick="{{manage}}" aria-label="Invite to circle" class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20c0-3.500 2.700-6 6-6s6 2.500 6 6M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM18.500 8v6M15.500 11h6"></path></svg></button></sc-if>
+<sc-if value="{{isFriend}}"><span class="av">{{th.i}}</span><span class="one" style="font-size:20px;font-weight:800">{{title}}</span><button onClick="{{editFriend}}" aria-label="Edit nickname" class="pencil"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.500zM14.500 6l3 3"></path></svg></button></sc-if>
+</div></sc-if>
+<sc-if value="{{isFeed}}"><h1 style="padding:0 4px">Feed</h1></sc-if>
+<sc-if value="{{empty}}"><p style="text-align:center;padding:48px 20px;color:#5d6b66">{{emptyText}}</p></sc-if>
+<sc-for list="{{cards}}" as="p"><article class="lift" style="position:relative;background:#fff;border-radius:24px;padding:10px;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 10px rgba(20,35,31,.07)">
 <button onClick="{{p.plant}}" style="display:flex;align-items:center;gap:10px;text-align:left;padding:0 4px"><span class="av">{{p.initial}}<sc-if value="{{p.avatar}}"><img src="{{p.avatar}}" alt=""></sc-if></span><span style="font-size:17px;min-width:0">{{p.who}}<span style="display:block;font-size:12px;font-weight:500;color:#5d6b66">{{p.meta}}</span></span></button>
-<div style="position:relative;height:370px">
-<sc-if value="{{p.many}}"><span style="position:absolute;inset:18px 24px 0;border-radius:20px;overflow:hidden;opacity:.45"><img src="{{p.under2}}" alt="" style="filter:{{p.filter}}"></span><span style="position:absolute;inset:9px 12px 8px;border-radius:20px;overflow:hidden;opacity:.75;box-shadow:0 2px 8px rgba(0,0,0,.2)"><img src="{{p.under}}" alt="" style="filter:{{p.filter}}"></span></sc-if>
-<button onClick="{{p.open}}" onPointerDown="{{p.swipe}}" aria-label="{{p.label}}" class="swipe" style="position:absolute;left:0;top:0;width:100%;height:{{p.h}};box-shadow:0 3px 10px rgba(0,0,0,.18);border-radius:20px;overflow:hidden;background:#14231F"><img src="{{p.src}}" alt="{{p.label}}" style="filter:{{p.filter}}"><sc-if value="{{p.once}}"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px">{{p.onceText}}</span></sc-if><sc-if value="{{p.many}}"><span class="count">{{p.count}}</span></sc-if></button>
+<div style="position:relative;height:{{p.stackH}}px;margin:{{p.stackM}}">
+<sc-if value="{{p.many}}"><span class="under" style="transform:rotate(3deg)"><img src="{{p.under2}}" alt="" style="filter:{{p.filter}}"></span><span class="under u1" style="transform:rotate(-2.500deg)"><img src="{{p.under}}" alt="" style="filter:{{p.filter}}"></span></sc-if>
+<button onClick="{{p.open}}" onPointerDown="{{p.swipe}}" aria-label="{{p.label}}" class="swipe" style="position:absolute;left:0;top:0;width:100%;height:100%;box-shadow:0 3px 10px rgba(0,0,0,.18);border-radius:{{p.r}}px;border:{{p.edge}};overflow:hidden;background:#14231F"><img src="{{p.src}}" alt="{{p.label}}" style="filter:{{p.filter}}"><sc-if value="{{p.once}}"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px">{{p.onceText}}</span></sc-if><sc-if value="{{p.many}}"><span class="count">{{p.count}}</span></sc-if></button>
 </div>
 <sc-if value="{{p.cap}}"><p style="font-size:17px;padding:2px 6px 0;overflow-wrap:anywhere">{{p.cap}}</p></sc-if>
 <div style="position:relative;display:flex;gap:6px;flex-wrap:wrap;padding:0 2px">
-<sc-for list="{{p.pills}}" as="r"><button onClick="{{r.tap}}" aria-pressed="{{r.on}}" class="react" style="background:{{r.bg}};border-color:{{r.line}}">{{r.t}}</button></sc-for>
+<sc-for list="{{p.pills}}" as="r"><button onClick="{{r.tap}}" data-r="{{r.key}}" aria-pressed="{{r.on}}" class="react" style="background:{{r.bg}};border-color:{{r.line}}"><sc-if value="{{r.img}}"><img src="{{r.img}}" alt="sticker"></sc-if>{{r.ch}} {{r.n}}</button></sc-for>
 <button onClick="{{p.toggle}}" aria-label="Add reaction" class="react" style="background:#F1F3EC;border-color:transparent;color:#5d6b66"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20.5 10.500A9 9 0 1 1 13.500 3.500M8.500 14.500c1 1.300 2.100 2 3.500 2s2.500-.7 3.500-2M9 9.500h.01M15 9.500h.01M18.500 2.500v6M15.500 5.500h6"></path></svg></button>
-<sc-if value="{{p.picking}}"><button onClick="{{p.toggle}}" aria-label="Close reactions" style="position:fixed;inset:0;z-index:2;width:100%"></button><div class="pop"><sc-for list="{{p.choices}}" as="e"><button onClick="{{e.tap}}" aria-pressed="{{e.on}}" style="width:44px;border-radius:22px;font-size:25px;background:{{e.bg}}">{{e.t}}</button></sc-for></div></sc-if>
+<sc-if value="{{p.picking}}"><button onClick="{{p.toggle}}" aria-label="Close reactions" style="position:fixed;inset:0;z-index:2;width:100%"></button><div class="pop"><div class="emo"><sc-for list="{{p.choices}}" as="e"><button onClick="{{e.tap}}" aria-pressed="{{e.on}}" style="background:{{e.bg}}">{{e.t}}</button></sc-for></div><div class="emo" style="border-top:1px solid #ECEEE7;padding-top:4px;color:#14231F"><sc-for list="{{p.stickers}}" as="e"><button onClick="{{e.tap}}" onContextMenu="{{e.remove}}" aria-label="{{e.label}}" aria-pressed="{{e.on}}" style="display:flex;background:{{e.bg}}"><img src="{{e.src}}" alt=""></button></sc-for><label aria-label="Make a sticker from a photo" style="display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><input type="file" accept="image/*" onChange="{{p.make}}" style="display:none"></label></div></div></sc-if>
 </div>
 </article></sc-for>
 </div>
 </sc-if>
 
 <sc-if value="{{isList}}">
-<div class="s" data-k="list"><h1>Circles</h1>
-<sc-for list="{{circles}}" as="c"><button onClick="{{c.open}}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px;border-radius:24px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.06);text-align:left"><span style="font-size:22px;min-width:0;overflow-wrap:anywhere">{{c.name}}<span style="display:block;font-size:13px;font-weight:500">{{c.count}}</span></span><span style="display:flex;padding-left:10px"><sc-for list="{{c.faces}}" as="f"><span class="av" style="margin-left:-10px">{{f.i}}<sc-if value="{{f.img}}"><img src="{{f.img}}" alt=""></sc-if></span></sc-for></span></button></sc-for>
-<button onClick="{{newCircle}}" style="min-height:56px;border-radius:24px;border:2px dashed #9aa89f;font-size:17px">+ New circle</button>
-<button onClick="{{shoot}}" aria-label="Take a photo" style="margin-top:auto;align-self:center;width:84px;height:84px;border-radius:50%;background:#C8F560;box-shadow:0 0 0 6px #14231F;display:flex;align-items:center;justify-content:center;margin-bottom:-2px"><svg width="42" height="42" viewBox="0 0 32 32" aria-hidden="true"><path fill="#14231F" d="M11.2 6.500c.5-.9 1.400-1.500 2.400-1.500h4.800c1 0 1.900.6 2.400 1.500l.9 1.700H25a4 4 0 0 1 4 4V22a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-9.800a4 4 0 0 1 4-4h3.3z"></path><circle cx="16" cy="17" r="5.600" fill="#C8F560"></circle><circle cx="16" cy="17" r="3.100" fill="#14231F"></circle><circle cx="17.2" cy="15.800" r="1" fill="#fff"></circle><circle cx="24.6" cy="12.400" r="1.300" fill="#C8F560"></circle></svg></button>
+<div class="s screen" data-k="list" style="gap:10px"><div class="hd"><h1>Circles</h1><button onClick="{{newCircle}}" aria-label="New circle" class="icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>
+<div class="seg"><sc-for list="{{filters}}" as="f"><button onClick="{{f.tap}}" aria-pressed="{{f.on}}" style="background:{{f.bg}};box-shadow:{{f.shadow}}">{{f.name}}</button></sc-for></div>
+<sc-for list="{{rows}}" as="c"><button onClick="{{c.open}}" class="lift" style="display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;border-radius:26px;background:#fff;text-align:left"><sc-if value="{{c.group}}"><span class="tile" style="background:{{c.color}}">{{c.emoji}}</span></sc-if><sc-if value="{{c.solo}}"><span class="av big">{{c.i}}</span></sc-if><span style="flex:1;min-width:0"><span class="one" style="font-size:19px">{{c.name}}</span><span class="one" style="font-size:13px;font-weight:500;color:#5d6b66">{{c.sub}}</span></span><sc-if value="{{c.thumb}}"><span style="width:46px;height:46px;flex:none;border-radius:14px;overflow:hidden"><img src="{{c.thumb}}" alt=""></span></sc-if></button></sc-for>
 </div>
 </sc-if>
 
 <sc-if value="{{isPlant}}">
-<div class="s" data-k="plant" style="gap:12px;background:{{plantBg}};color:{{plantFg}}"><div class="hd"><h1>{{plantTitle}}</h1><button onClick="{{flipView}}" aria-label="Switch between plant and grid" aria-pressed="{{grid}}" style="flex:none;width:48px;height:48px;border-radius:24px;background:#C8F560;color:#14231F;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{flipIcon}}"></path></svg></button></div>
-<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-6px"><sc-if value="{{sub}}"><span style="opacity:.75;overflow-wrap:anywhere;min-width:0">{{sub}}</span></sc-if><button onClick="{{editPerson}}" class="pill" style="min-height:34px;border:1.5px solid currentColor;font-size:13px">{{editText}}</button></div>
+<div class="s screen" data-k="plant" style="gap:12px;background:{{plantBg}};color:{{plantFg}}"><div class="hd"><div style="flex:1;min-width:0;display:flex;align-items:center;gap:2px"><h1 class="one">{{plantTitle}}</h1><button onClick="{{editPerson}}" aria-label="{{editText}}" class="pencil" style="opacity:.75"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.500zM14.500 6l3 3"></path></svg></button></div><button onClick="{{flipView}}" aria-label="Switch between plant and grid" aria-pressed="{{grid}}" class="pencil" style="width:44px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{flipIcon}}"></path></svg></button></div>
+<sc-if value="{{sub}}"><p style="margin-top:-8px;opacity:.75;overflow-wrap:anywhere">{{sub}}</p></sc-if>
 <div data-k="people" style="display:flex;gap:6px;overflow-x:auto"><sc-for list="{{people}}" as="h"><button onClick="{{h.tap}}" class="pill" style="background:{{h.bg}};color:{{h.fg}}">{{h.name}}</button></sc-for></div>
 <sc-if value="{{vine}}"><div style="position:relative;width:{{vineW}}px;margin:0 auto;height:{{vineH}}px">
-<svg width="{{vineW}}" height="{{vineH}}" style="position:absolute;left:0;top:0" fill="none"><path d="{{stem}}" stroke="#6FAE4F" stroke-width="5" stroke-linecap="round"></path></svg>
+<svg width="{{vineW}}" height="{{vineH}}" style="position:absolute;left:0;top:0" fill="none"><path class="stem" d="{{stem}}" stroke="#6FAE4F" stroke-width="5" stroke-linecap="round"></path></svg>
 <sc-for list="{{sprigs}}" as="g"><span style="position:absolute;left:{{g.x}}px;top:{{g.y}}px;width:34px;height:20px;border-radius:100% 0;background:#8BC965;transform:rotate({{g.r}}deg)"></span></sc-for>
 <sc-for list="{{labels}}" as="d"><span style="position:absolute;left:{{d.x}}px;top:{{d.y}}px;width:{{d.w}}px;text-align:center;font-size:17px;font-weight:800;color:#C8F560">{{d.day}}<span style="display:block;font-size:12px;font-weight:500;color:#9fb3aa">{{d.n}}</span></span></sc-for>
-<sc-for list="{{buds}}" as="b"><button onClick="{{b.open}}" aria-label="{{b.label}}" style="position:absolute;left:{{b.x}}px;top:{{b.y}}px;width:{{b.size}}px;height:{{b.size}}px;min-height:0;border-radius:50%;overflow:hidden;border:4px solid #FBFBF7;box-shadow:0 10px 24px rgba(0,0,0,.4)"><img src="{{b.src}}" alt=""><sc-if value="{{b.more}}"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);color:#fff;font-size:22px">{{b.more}}</span></sc-if></button></sc-for>
+<sc-for list="{{buds}}" as="b"><button onClick="{{b.open}}" aria-label="{{b.label}}" class="bud" style="position:absolute;left:{{b.x}}px;top:{{b.y}}px;width:{{b.size}}px;height:{{b.size}}px;min-height:0;border-radius:50%;overflow:hidden;border:4px solid #FBFBF7;box-shadow:0 10px 24px rgba(0,0,0,.4)"><img src="{{b.src}}" alt=""><sc-if value="{{b.more}}"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);color:#fff;font-size:22px">{{b.more}}</span></sc-if></button></sc-for>
 </div></sc-if>
 <sc-if value="{{grid}}"><div style="display:flex;gap:6px;align-items:flex-start"><sc-for list="{{cols}}" as="col"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><sc-for list="{{col.items}}" as="m"><button onClick="{{m.open}}" aria-label="Open photo" style="display:block;height:{{m.h}}px;border-radius:18px;overflow:hidden"><img src="{{m.src}}" alt=""></button></sc-for></div></sc-for></div></sc-if>
 </div>
 </sc-if>
 
-<sc-if value="{{showTabs}}"><div style="position:absolute;left:16px;right:16px;max-width:460px;margin:0 auto;bottom:max(12px,env(safe-area-inset-bottom));height:66px;padding:0 7px;border-radius:33px;display:flex;align-items:center;background:{{navBg}};box-shadow:0 6px 24px rgba(0,0,0,.25)"><sc-for list="{{tabs}}" as="t"><button onClick="{{t.go}}" style="flex:1;height:52px;border-radius:26px;background:{{t.bg}};color:{{t.fg}};font-size:17px">{{t.name}}</button></sc-for></div></sc-if>
+<sc-if value="{{showTabs}}"><div style="position:absolute;left:16px;right:16px;max-width:460px;margin:0 auto;bottom:max(12px,env(safe-area-inset-bottom));height:66px;padding:0 7px;border-radius:33px;display:flex;align-items:center;background:{{navBg}};box-shadow:0 10px 30px -6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)" class="glass"><sc-for list="{{tabs}}" as="t"><sc-if value="{{t.text}}"><button onClick="{{t.go}}" style="flex:1;height:52px;border-radius:26px;background:{{t.bg}};color:{{t.fg}};font-size:17px">{{t.name}}</button></sc-if><sc-if value="{{t.cam}}"><button onClick="{{t.go}}" aria-label="{{t.label}}" class="camnav" style="flex:1;height:52px;border-radius:26px;background:#C8F560;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path fill="#14231F" d="M11.2 6.500c.5-.9 1.400-1.500 2.400-1.500h4.800c1 0 1.900.6 2.400 1.500l.9 1.700H25a4 4 0 0 1 4 4V22a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-9.800a4 4 0 0 1 4-4h3.3z"></path><circle cx="16" cy="17" r="5.600" fill="#C8F560"></circle><circle cx="16" cy="17" r="3.100" fill="#14231F"></circle><circle cx="17.2" cy="15.800" r="1" fill="#fff"></circle></svg></button></sc-if></sc-for></div></sc-if>
 
 <sc-if value="{{isCamera}}">
-<div style="position:absolute;inset:0;background:#000;color:#fff">
+<div class="screen" style="z-index:5;position:absolute;inset:0;background:#000;color:#fff">
 <sc-if value="{{isCapture}}"><div style="position:absolute;inset:0;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;gap:16px">
-<button onClick="{{closeCapture}}" aria-label="Close camera" style="align-self:flex-start;width:44px;font-size:26px">✕</button>
+<button onClick="{{closeCapture}}" aria-label="Close camera" style="align-self:flex-start;width:44px;font-size:26px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
 <div style="flex:1;min-height:0;border-radius:30px;overflow:hidden"><img src="{{viewfinder}}" alt="Viewfinder"></div>
 <div style="display:flex;justify-content:space-between;align-items:center;padding:0 12px"><label style="display:flex;align-items:center;width:80px">Gallery<input type="file" accept="image/*" multiple onChange="{{pick}}" style="display:none"></label><button onClick="{{snap}}" aria-label="Take photo" style="width:78px;height:78px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 4px #000,0 0 0 4px #fff"></button><span style="width:80px;text-align:right">{{taken}}</span></div>
 </div></sc-if>
 <sc-if value="{{isPreview}}"><div style="position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 10px calc(env(safe-area-inset-bottom) + 12px)">
-<div class="hd"><button onClick="{{discard}}" aria-label="Discard all" style="width:44px;font-size:22px">✕</button><span style="font-size:13px;opacity:.65">{{previewCount}}</span><button onClick="{{removeOne}}" style="min-width:44px;font-size:13px">Remove</button></div>
+<div class="hd"><button onClick="{{discard}}" aria-label="Discard all" style="width:44px;font-size:22px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button><span style="font-size:13px;opacity:.65">{{previewCount}}</span><button onClick="{{removeOne}}" style="min-width:44px;font-size:13px">Remove</button></div>
 <div class="swipe" onPointerDown="{{previewSwipe}}" style="flex:1;min-height:0;border-radius:24px;overflow:hidden"><img src="{{previewSrc}}" alt="Your photo" style="object-fit:contain"></div>
 <div data-k="thumbs" style="display:flex;gap:8px;overflow-x:auto;flex:none;padding:2px"><sc-for list="{{thumbs}}" as="m"><button onClick="{{m.tap}}" aria-label="{{m.label}}" aria-pressed="{{m.on}}" style="flex:none;width:52px;height:52px;border-radius:14px;overflow:hidden;border:2px solid {{m.line}}"><img src="{{m.src}}" alt=""></button></sc-for><button onClick="{{addMore}}" aria-label="Add another photo" style="flex:none;width:52px;height:52px;border-radius:14px;border:2px dashed #777;font-size:26px">+</button></div>
+<sc-if value="{{directName}}"><button onClick="{{changeTo}}" class="pill" style="align-self:flex-start;background:#222">To {{directName}} · change</button></sc-if>
 <div style="display:flex;gap:8px;align-items:center;flex:none">
 <div style="flex:1;min-width:0;display:flex;align-items:center;border-radius:26px;background:#222;padding:0 4px 0 18px"><input value="{{cap}}" onChange="{{typeCap}}" maxlength="80" placeholder="Add a caption" aria-label="Caption" style="flex:1;min-width:0;height:52px;border:0;background:none;color:#fff;font:500 17px 'Bricolage Grotesque',sans-serif"><button onClick="{{toggleOnce}}" aria-label="View once" aria-pressed="{{once}}" style="width:44px;height:44px;border-radius:22px;border:2px dashed #fff;background:{{onceBg}}">1</button></div>
-<button onClick="{{next}}" aria-label="Choose who gets it" style="width:54px;height:54px;border-radius:27px;background:#C8F560;color:#14231F;font-size:24px">➤</button>
+<button onClick="{{next}}" aria-label="{{nextLabel}}" style="width:54px;height:54px;border-radius:27px;background:#C8F560;color:#14231F;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6"></path></svg></button>
 </div></div></sc-if>
 <sc-if value="{{isSendTo}}"><div style="position:absolute;inset:0;background:#FBFBF7;color:#14231F;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;gap:12px">
-<button onClick="{{editAgain}}" style="align-self:flex-start">‹ Back</button><h1>Send to</h1>
+<button onClick="{{editAgain}}" aria-label="Back" class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.500L8 12l6.500 6.500"></path></svg></button><h1>Send to</h1>
 <div data-k="send" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px">
 <p style="font-weight:800">Circles</p>
 <sc-for list="{{circleTargets}}" as="t"><button class="row" onClick="{{t.tap}}" aria-pressed="{{t.on}}" style="background:{{t.bg}}">{{t.name}}<span>{{t.mark}}</span></button></sc-for>
@@ -98,20 +127,31 @@ html,body{height:100%;overflow:hidden;background:#FBFBF7;-webkit-user-select:non
 </div>
 </sc-if>
 
-<sc-if value="{{viewing}}"><div role="dialog" style="position:absolute;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 14px);gap:10px">
-<div class="hd" style="padding:0 14px"><div style="display:flex;align-items:center;gap:10px;min-width:0"><span class="av">{{v.initial}}<sc-if value="{{v.avatar}}"><img src="{{v.avatar}}" alt=""></sc-if></span><span style="min-width:0"><span style="display:block;font-weight:800;font-size:17px">{{v.who}}</span><span style="display:block;font-size:12px;opacity:.7">{{v.when}}</span><span style="display:block;font-size:12px;opacity:.7">{{v.where}}</span></span></div><button onClick="{{close}}" aria-label="Close photo" style="flex:none;width:44px;font-size:24px">✕</button></div>
+<sc-if value="{{viewing}}"><div role="dialog" class="viewer" style="z-index:6;position:absolute;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 14px);gap:10px">
+<div class="hd" style="padding:0 14px"><div style="display:flex;align-items:center;gap:10px;min-width:0"><span class="av">{{v.initial}}<sc-if value="{{v.avatar}}"><img src="{{v.avatar}}" alt=""></sc-if></span><span style="min-width:0"><span style="display:block;font-weight:800;font-size:17px">{{v.who}}</span><span style="display:block;font-size:12px;opacity:.7">{{v.when}}</span><span style="display:block;font-size:12px;opacity:.7">{{v.where}}</span></span></div><button onClick="{{close}}" aria-label="Close photo" style="flex:none;width:44px;font-size:24px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
 <div class="swipe" onPointerDown="{{v.swipe}}" style="position:relative;flex:1;min-height:120px"><img src="{{v.src}}" alt="Photo" style="object-fit:contain"><sc-if value="{{v.many}}"><span class="count">{{v.count}}</span></sc-if></div>
 <div data-k="viewinfo" style="flex:none;max-height:38%;overflow-y:auto;padding:0 14px;display:flex;flex-direction:column;gap:10px">
 <sc-if value="{{v.note}}"><p style="font-size:13px;color:#FF9F0A">{{v.note}}</p></sc-if>
 <sc-if value="{{v.cap}}"><p style="font-size:17px;overflow-wrap:anywhere">{{v.cap}}</p></sc-if>
-<sc-for list="{{v.who_reacted}}" as="r"><div style="display:flex;gap:10px;align-items:baseline;font-size:14px"><button onClick="{{r.tap}}" aria-pressed="{{r.on}}" class="react" style="flex:none;background:{{r.bg}};border-color:{{r.line}}">{{r.t}}</button><span style="opacity:.8;min-width:0;overflow-wrap:anywhere">{{r.names}}</span></div></sc-for>
+<sc-for list="{{v.who_reacted}}" as="r"><div style="display:flex;gap:10px;align-items:baseline;font-size:14px"><button onClick="{{r.tap}}" data-r="{{r.key}}" aria-pressed="{{r.on}}" class="react" style="flex:none;background:{{r.bg}};border-color:{{r.line}}"><sc-if value="{{r.img}}"><img src="{{r.img}}" alt="sticker"></sc-if>{{r.ch}} {{r.n}}</button><span style="opacity:.8;min-width:0;overflow-wrap:anywhere">{{r.names}}</span></div></sc-for>
 <sc-if value="{{v.quiet}}"><p style="font-size:14px;opacity:.6">No reactions yet</p></sc-if>
-<div style="position:relative;display:flex"><button onClick="{{v.toggle}}" class="pill" style="background:#222">Add reaction</button><sc-if value="{{v.picking}}"><div class="pop"><sc-for list="{{v.choices}}" as="e"><button onClick="{{e.tap}}" aria-pressed="{{e.on}}" style="width:44px;border-radius:22px;font-size:25px;background:{{e.bg}}">{{e.t}}</button></sc-for></div></sc-if></div>
+<div style="position:relative;display:flex"><button onClick="{{v.toggle}}" class="pill" style="background:#222">Add reaction</button><sc-if value="{{v.picking}}"><div class="pop"><div class="emo"><sc-for list="{{v.choices}}" as="e"><button onClick="{{e.tap}}" aria-pressed="{{e.on}}" style="background:{{e.bg}}">{{e.t}}</button></sc-for></div><div class="emo" style="border-top:1px solid #ECEEE7;padding-top:4px;color:#14231F"><sc-for list="{{v.stickers}}" as="e"><button onClick="{{e.tap}}" onContextMenu="{{e.remove}}" aria-label="{{e.label}}" aria-pressed="{{e.on}}" style="display:flex;background:{{e.bg}}"><img src="{{e.src}}" alt=""></button></sc-for><label aria-label="Make a sticker from a photo" style="display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><input type="file" accept="image/*" onChange="{{v.make}}" style="display:none"></label></div></div></sc-if></div>
 </div></div></sc-if>
 
-<sc-if value="{{sheet}}"><div style="position:absolute;inset:0;z-index:5"><button onClick="{{closeSheet}}" aria-label="Close" style="position:absolute;inset:0;width:100%;background:rgba(0,0,0,.5)"></button>
+<sc-if value="{{isNew}}"><div class="screen newc" style="z-index:5;position:absolute;inset:0;background:#FBFBF7;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 14px);gap:14px">
+<div class="hd" style="justify-content:flex-start"><button onClick="{{closeSheet}}" aria-label="Back" class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.500L8 12l6.500 6.500"></path></svg></button><span style="font-size:22px;font-weight:800">New circle</span></div>
+<div data-k="newc" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;gap:10px;align-items:center;flex:none"><span class="tile" style="width:52px;height:52px;background:{{draftColor}}">{{draftEmoji}}</span><input class="field" style="flex:1;min-width:0;width:auto" value="{{draftName}}" onChange="{{typeName}}" maxlength="24" placeholder="Circle name" aria-label="Circle name"></div>
+<div style="display:flex;justify-content:space-between;flex:none"><sc-for list="{{icons}}" as="e"><button onClick="{{e.tap}}" aria-pressed="{{e.on}}" aria-label="Icon {{e.emoji}}" style="width:44px;border-radius:12px;font-size:22px;background:{{e.bg}}">{{e.emoji}}</button></sc-for></div>
+<p style="font-weight:800;flex:none">Who is in it?</p>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px;flex:none"><sc-for list="{{memberRows}}" as="m"><button onClick="{{m.tap}}" aria-pressed="{{m.on}}" aria-label="{{m.label}}" style="display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0"><span style="position:relative"><span class="av huge" style="border-color:{{m.ring}}">{{m.i}}</span><sc-if value="{{m.on}}"><span class="tick">✓</span></sc-if></span><span class="one" style="max-width:100%;font-size:13px">{{m.name}}</span></button></sc-for></div>
+</div>
+<button onClick="{{createCircle}}" class="main">{{createText}}</button>
+</div></sc-if>
+
+<sc-if value="{{sheet}}"><div style="position:absolute;inset:0;z-index:5"><button onClick="{{closeSheet}}" aria-label="Close" class="shade" style="position:absolute;inset:0;width:100%;background:rgba(0,0,0,.5)"></button>
 <div class="sheet" data-k="sheet" role="dialog">
-<div class="hd"><span style="font-size:24px;font-weight:800;min-width:0;overflow-wrap:anywhere">{{sheetTitle}}</span><button onClick="{{closeSheet}}" aria-label="Close" style="flex:none;width:44px;font-size:20px">✕</button></div>
+<div class="hd"><span style="font-size:22px;font-weight:800;min-width:0;overflow-wrap:anywhere">{{sheetTitle}}</span><button onClick="{{closeSheet}}" aria-label="Close" style="flex:none;width:44px;font-size:20px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
 
 <sc-if value="{{isProfile}}">
 <label style="align-self:center;display:flex;flex-direction:column;align-items:center;gap:6px"><span class="av" style="width:96px;height:96px;font-size:36px">{{draftInitial}}<sc-if value="{{draftPhoto}}"><img src="{{draftPhoto}}" alt=""></sc-if></span>Change photo<input type="file" accept="image/*" onChange="{{pickAvatar}}" style="display:none"></label>
@@ -127,23 +167,35 @@ html,body{height:100%;overflow:hidden;background:#FBFBF7;-webkit-user-select:non
 <sc-if value="{{hasNick}}"><button onClick="{{removeNick}}">Remove nickname</button></sc-if>
 </sc-if>
 
-<sc-if value="{{isNew}}">
-<input class="field" value="{{draftName}}" onChange="{{typeName}}" maxlength="24" placeholder="Name your circle" aria-label="Circle name">
-<sc-for list="{{memberRows}}" as="m"><div class="person"><span class="av">{{m.i}}<sc-if value="{{m.img}}"><img src="{{m.img}}" alt=""></sc-if></span><span style="flex:1;min-width:0">{{m.name}}</span><button onClick="{{m.tap}}" aria-pressed="{{m.on}}" aria-label="{{m.label}}" class="pill" style="background:{{m.bg}};color:{{m.fg}}">{{m.btn}}</button></div></sc-for>
-<button onClick="{{createCircle}}" class="main" style="position:sticky;bottom:0">Create circle</button>
+<sc-if value="{{isReady}}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><span class="tile hero" style="width:84px;height:84px;font-size:42px;background:{{th.color}}">{{th.emoji}}</span><span style="font-size:24px;font-weight:800;overflow-wrap:anywhere">{{circleName}} is ready</span><span style="color:#5d6b66">{{readyText}}</span></div>
+<p style="font-weight:800;margin-top:6px">Invite someone who is not here yet</p>
+<div style="display:flex;justify-content:space-between;gap:6px">
+<a href="{{waUrl}}" target="_blank" rel="noopener" class="share"><span style="background:#25A866;color:#fff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8 18.700z"></path></svg></span>WhatsApp</a>
+<button onClick="{{copyLink}}" class="share"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"></path></svg></span>Copy link</button>
+<button onClick="{{showQr}}" class="share"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h1"></path></svg></span>QR code</button>
+<button onClick="{{shareLink}}" class="share"><span style="font-size:22px">↗</span>More</button>
+</div>
+<button onClick="{{closeSheet}}" class="main" style="margin-top:6px">Done</button>
+</sc-if>
+
+<sc-if value="{{isQr}}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:12px"><span style="width:220px;height:220px;background:#fff;border-radius:14px;padding:10px"><img src="{{qr}}" alt="QR code for the invite link" style="image-rendering:pixelated;object-fit:contain"></span><p>Scan to join {{circleName}}</p></div>
+<button onClick="{{qrBack}}" class="main">Done</button>
 </sc-if>
 
 <sc-if value="{{isInvite}}">
-<div style="flex:none;border-radius:28px;background:#14231F;color:#fff;padding:18px;display:flex;flex-direction:column;align-items:center;gap:12px">
-<span style="background:#fff;border-radius:18px;padding:8px;width:156px;height:156px"><img src="{{qr}}" alt="QR code for the invite link" style="image-rendering:pixelated;object-fit:contain"></span>
-<p style="text-align:center;font-size:14px;opacity:.8">Friend next to you? They scan this.<br>Far away? Send the link.</p>
-<a href="{{waUrl}}" target="_blank" rel="noopener" style="align-self:stretch;display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:26px;background:#C8F560;color:#14231F;font-weight:800;text-decoration:none">Send on WhatsApp</a>
-<div style="align-self:stretch;display:flex;gap:8px"><button onClick="{{copyLink}}" class="pill" style="flex:1;background:rgba(255,255,255,.14)">Copy link</button><button onClick="{{shareLink}}" class="pill" style="flex:1;background:rgba(255,255,255,.14)">Other apps</button></div>
+<div style="display:flex;gap:10px;align-items:center;flex:none"><span class="tile" style="width:52px;height:52px;background:{{th.color}}">{{th.emoji}}</span><input class="field" style="flex:1;min-width:0;width:auto" value="{{draftName}}" onChange="{{rename}}" maxlength="24" aria-label="Circle name"></div>
+<div style="display:flex;justify-content:space-between;gap:6px">
+<a href="{{waUrl}}" target="_blank" rel="noopener" class="share"><span style="background:#25A866;color:#fff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8 18.700z"></path></svg></span>WhatsApp</a>
+<button onClick="{{copyLink}}" class="share"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"></path></svg></span>Copy link</button>
+<button onClick="{{showQr}}" class="share"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h1"></path></svg></span>QR code</button>
+<button onClick="{{shareLink}}" class="share"><span style="font-size:22px">↗</span>More</button>
 </div>
-<p style="font-weight:800;margin-top:6px">Your friends</p>
-<sc-for list="{{memberRows}}" as="m"><div class="person"><span class="av">{{m.i}}<sc-if value="{{m.img}}"><img src="{{m.img}}" alt=""></sc-if></span><span style="flex:1;min-width:0">{{m.name}}</span><button onClick="{{m.nick}}" aria-label="{{m.nickLabel}}" style="width:44px;font-size:18px;color:#5d6b66">✎</button><button onClick="{{m.tap}}" aria-pressed="{{m.on}}" aria-label="{{m.label}}" class="pill" style="min-width:82px;background:{{m.bg}};color:{{m.fg}}">{{m.btn}}</button></div></sc-for>
-<p style="font-weight:800;margin-top:6px">Circle name</p>
-<input class="field" value="{{draftName}}" onChange="{{rename}}" maxlength="24" aria-label="Circle name">
+<sc-if value="{{hasMembers}}"><p style="font-weight:800;margin-top:6px">In this circle</p></sc-if>
+<sc-for list="{{inRows}}" as="m"><div class="person"><span class="av">{{m.i}}</span><span class="one" style="flex:1">{{m.name}}</span><button onClick="{{m.tap}}" aria-label="{{m.label}}" style="width:44px;color:#5d6b66"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div></sc-for>
+<sc-if value="{{hasOthers}}"><p style="font-weight:800;margin-top:6px">Add friends</p></sc-if>
+<sc-for list="{{outRows}}" as="m"><div class="person"><span class="av">{{m.i}}</span><span class="one" style="flex:1">{{m.name}}</span><button onClick="{{m.tap}}" aria-label="{{m.label}}" class="pill dark">Add</button></div></sc-for>
 </sc-if>
 
 <sc-if value="{{isJoin}}">
@@ -2457,25 +2509,37 @@ var qrcode = function() {
 
 const KEY='roll-v4';
 const FRIENDS=['Asha','Meera','Dev','Ravi','Nani','Mum','Kabir'];
-const CIRCLES=[{id:0,name:'Besties',members:['Asha','Meera']},{id:1,name:'Hostel',members:['Dev','Ravi','Kabir']},{id:2,name:'Family',members:['Nani','Mum']}];
+const ICONS=[['🫶','#FFD9C7'],['🛏️','#CFE0FF'],['🏡','#FFE9A8'],['🏋️','#E4FAAE'],['🎉','#F2D4FF'],['⛰️','#CDEFE3']];
+const CIRCLES=[{emoji:'🫶',color:'#FFD9C7',id:0,name:'Besties',members:['Asha','Meera']},{emoji:'🛏️',color:'#CFE0FF',id:1,name:'Hostel',members:['Dev','Ravi','Kabir']},{emoji:'🏡',color:'#FFE9A8',id:2,name:'Family',members:['Nani','Mum']}];
 const EMOJI=['👍','❤️','😂','😮','😢','🙏'];
-const SAVED=['profile','circles','added','mine','opened','nicks','extra'];
+const SAVED=['profile','circles','added','mine','opened','nicks','extra','stickers'];
+// built-in stickers; people add their own from a photo
+const STICKERS=[
+ {id:'chai',src:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22128%22%20height%3D%22128%22%20font-family%3D%22Arial%20Black%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%3E%3Cpath%20d%3D%22M14%2026h32l-4%2028a5%205%200%200%201-5%204H23a5%205%200%200%201-5-4z%22%20fill%3D%22%23C9782F%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%20paint-order%3D%22stroke%22/%3E%3Cpath%20d%3D%22M16%2034h28%22%20stroke%3D%22%23F3C58B%22%20stroke-width%3D%225%22/%3E%3Cpath%20d%3D%22M24%2018q-5-6%201-11M37%2018q-5-6%201-11%22%20fill%3D%22none%22%20stroke%3D%22%238a948f%22%20stroke-width%3D%223.500%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E"},
+ {id:'lol',src:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22128%22%20height%3D%22128%22%20font-family%3D%22Arial%20Black%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%3E%3Cg%20transform%3D%22rotate%28-10%2032%2032%29%22%3E%3Cpath%20d%3D%22M32%203l7%209%2011-3%201%2012%2011%205-7%2010%206%2010-12%203-2%2012-11-5-9%208-6-10-12%201%203-12-9-8%2010-6-2-12%2012%201z%22%20fill%3D%22%23FFD23F%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%20paint-order%3D%22stroke%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2239%22%20font-size%3D%2219%22%20fill%3D%22%2314231F%22%3ELOL%3C/text%3E%3C/g%3E%3C/svg%3E"},
+ {id:'miss',src:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22128%22%20height%3D%22128%22%20font-family%3D%22Arial%20Black%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%3E%3Cpath%20d%3D%22M32%2058C12%2045%204%2034%204%2023a14%2014%200%200%201%2028-6%2014%2014%200%200%201%2028%206c0%2011-8%2022-28%2035z%22%20fill%3D%22%23FF6F91%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%20paint-order%3D%22stroke%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2231%22%20font-size%3D%2212%22%20fill%3D%22%23fff%22%3EMISS%20U%3C/text%3E%3C/svg%3E"},
+ {id:'sprout',src:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22128%22%20height%3D%22128%22%20font-family%3D%22Arial%20Black%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2240%22%20r%3D%2220%22%20fill%3D%22%23C8F560%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%20paint-order%3D%22stroke%22/%3E%3Cpath%20d%3D%22M32%2022V10M32%2014C24%2014%2020%2010%2020%205c8%200%2012%203%2012%209zM32%2014c8%200%2012-4%2012-9-8%200-12%203-12%209z%22%20fill%3D%22%236FAE4F%22%20stroke%3D%22%234d8a33%22%20stroke-width%3D%222.500%22/%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2238%22%20r%3D%223%22%20fill%3D%22%2314231F%22/%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2238%22%20r%3D%223%22%20fill%3D%22%2314231F%22/%3E%3Cpath%20d%3D%22M25%2047q7%206%2014%200%22%20fill%3D%22none%22%20stroke%3D%22%2314231F%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E"},
+ {id:'same',src:"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22128%22%20height%3D%22128%22%20font-family%3D%22Arial%20Black%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20text-anchor%3D%22middle%22%3E%3Cg%20transform%3D%22rotate%288%2032%2032%29%22%3E%3Cpath%20d%3D%22M8%2014h48a4%204%200%200%201%204%204v24a4%204%200%200%201-4%204H30L16%2056l3-10H8a4%204%200%200%201-4-4V18a4%204%200%200%201%204-4z%22%20fill%3D%22%237C9CFF%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%20paint-order%3D%22stroke%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2237%22%20font-size%3D%2216%22%20fill%3D%22%23fff%22%3ESAME%3C/text%3E%3C/g%3E%3C/svg%3E"}];
 const MAX=10;
 
 // sample posts. "#3" means sample photo 3
 const NOW=Date.now();
 const sample=(id,who,c,imgs,cap,mins,r,once)=>({id,who,c:[c],to:[],srcs:imgs.map(i=>'#'+i),cap,ts:NOW-mins*60000,once:!!once,r});
+const direct=(id,who,to,imgs,cap,mins)=>Object.assign(sample(id,who,0,imgs,cap,mins,{}),{c:[],to:[to]});
 const RECENT=[
- sample('a','Asha',0,[2],'first coffee after exams ☕',2,{'❤️':['Meera','Dev','Kabir'],'😂':['Ravi']}),
- sample('j','Meera',0,[6,9,1,8,0],'the whole trip in five',9,{'❤️':['Asha'],'😮':['Dev']}),
- sample('b','Dev',1,[4,5,7],'she runs again!',18,{'🙏':['Ravi','Kabir']}),
+ sample('a','Asha',0,[2],'first coffee after exams ☕',2,{'❤️':['Meera','Dev','Kabir'],'s:chai':['Ravi','Meera']}),
+ sample('j','Meera',0,[6,9,1,8,0],'the whole trip in five',9,{'❤️':['Asha'],'s:sprout':['Dev','Kabir']}),
+ sample('b','Dev',1,[4,5,7],'she runs again!',18,{'s:lol':['Ravi','Kabir'],'🙏':['Nani']}),
  sample('c','Meera',0,[0],'landlord of my chair',40,{'😂':['Asha','Dev','Ravi','Kabir'],'😮':['Nani']}),
  sample('d','Ravi',1,[3],'only you lot get to see this',60,{},true),
  sample('e','Nani',2,[1],'the old garden',120,{'❤️':['Mum','Asha','Meera','Dev','Kabir']}),
  sample('f','Mum',2,[10],'come home, there is fruit',180,{'❤️':['Nani','Asha']}),
  sample('g','Kabir',1,[5],'it actually took off',300,{'😮':['Dev','Ravi','Asha']}),
  sample('h','Asha',0,[11],'don’t screenshot 👀',360,{},true),
- sample('i','Meera',0,[8],'little visitor',1440,{'❤️':['Asha','Dev']})];
+ sample('i','Meera',0,[8],'little visitor',1440,{'❤️':['Asha','Dev']}),
+ direct('k','Asha','You',[9,6],'saw these and thought of you',25),
+ direct('l','You','Dev',[7],'your bike’s cousin',200),
+ direct('m','Mum','You',[10],'eat something',400)];
 // older days for every plant: 2, 7, 4, 3, 5 and 1 photos, so every arrangement shows up
 const CAPS=['morning walk','market day, took too many','weekend','on the way back','nobody warned me it was this pretty','one for the album'];
 const ARCHIVE=['You'].concat(FRIENDS).flatMap((who,k)=>{const circle=(CIRCLES.find(c=>c.members.includes(who))||CIRCLES[0]).id,pool=[0,1,2,4,5,6,7,8,9,10];let n=k;
@@ -2483,14 +2547,18 @@ const ARCHIVE=['You'].concat(FRIENDS).flatMap((who,k)=>{const circle=(CIRCLES.fi
   return {id:'z'+k+'-'+d,who,c:[circle],to:[],srcs:Array.from({length:size},()=>'#'+pool[(n++*3+k)%pool.length]),cap:CAPS[d],ts:t.getTime(),once:false,arch:true,r:{'❤️':FRIENDS.filter((f,i)=>f!==who&&(i+d+k)%3===0)}}})});
 
 function toast(msg){const d=document.createElement('div');d.textContent=msg;d.setAttribute('role','status');d.style.cssText="position:fixed;left:24px;right:24px;top:calc(env(safe-area-inset-top) + 16px);z-index:9;padding:14px;border-radius:18px;background:#14231F;color:#fff;text-align:center;overflow-wrap:anywhere;box-shadow:0 6px 24px rgba(0,0,0,.35);font:800 15px 'Bricolage Grotesque',sans-serif";document.body.append(d);setTimeout(()=>d.remove(),2600)}
-function shrink(file,max){return new Promise((done,fail)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);done(c.toDataURL('image/jpeg',.8))};im.onerror=()=>{URL.revokeObjectURL(url);fail()};im.src=url})}
+function shrink(file,max,type='image/jpeg'){return new Promise((done,fail)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);done(c.toDataURL(type,.8))};im.onerror=()=>{URL.revokeObjectURL(url);fail()};im.src=url})}
 
-// drag a photo sideways to move through a set, like taking cards off a deck
-let swiped=0;
-function swiper(step){return e=>{const el=e.currentTarget,img=el.querySelector('img'),x=e.clientX,y=e.clientY;let dx=0,on=false;
- const move=ev=>{dx=ev.clientX-x;if(!on&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(ev.clientY-y)){on=true;el.setPointerCapture(ev.pointerId)}if(on){const t=el.tagName==='BUTTON'?el:img;t.style.transition='none';t.style.transform='translateX('+dx+'px) rotate('+dx/30+'deg)'}};
- const end=ev=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);if(!on)return;swiped=Date.now();const t=el.tagName==='BUTTON'?el:img;t.style.transition='transform .18s,opacity .18s';
-  if(ev.type==='pointerup'&&Math.abs(dx)>50){t.style.transform='translateX('+(dx<0?-110:110)+'%) rotate('+(dx<0?-9:9)+'deg)';t.style.opacity=0;setTimeout(()=>step(dx<0?1:-1),170)}else t.style.transform=''};
+// drag sideways. In a deck, left throws the top card away and right brings the previous card back on top
+let swiped=0,busy=false;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function swiper(step,isDeck){return e=>{if(!step||busy)return;const el=e.currentTarget,x=e.clientX,y=e.clientY,top=isDeck?el:el.querySelector('img'),next=isDeck&&el.parentElement.querySelector('.u1');let dx=0,on=false;
+ const move=ev=>{dx=ev.clientX-x;if(!on&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(ev.clientY-y)){on=true;el.setPointerCapture(ev.pointerId);top.style.transition='none'}if(on)top.style.transform='translateX('+dx+'px)'+(isDeck?' rotate('+dx/25+'deg)':'')};
+ const end=ev=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);if(!on)return;swiped=Date.now();
+  [top,next].forEach(n=>n&&(n.style.transition='transform .24s ease-out,opacity .24s'));
+  if(ev.type!=='pointerup'||Math.abs(dx)<50){top.style.transform='';return}
+  const dir=dx<0?1:-1;busy=true;top.style.transform='translateX('+(-dir*125)+'%)'+(isDeck?' rotate('+(-dir*14)+'deg)':'');top.style.opacity=0;if(next)next.style.transform='none';
+  setTimeout(()=>{busy=false;if(!isDeck)app.slide=dir;step(dir)},240)};
  el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}}
 
 class DCLogic{constructor(){this.state={};try{let s=JSON.parse(localStorage.getItem(KEY));
@@ -2513,6 +2581,10 @@ const all = posts.concat(ARCHIVE);
 const tab = st.tab || 'Feed';
 const circle = circles.find((c) => c.id === st.circle);
 const inCircle = tab === 'Circles' && !!circle;
+const friend = tab === 'Circles' && !inCircle ? st.friend || null : null;
+const inThread = inCircle || !!friend;
+const look = (c) => ({emoji: (c || {}).emoji || '👥', color: (c || {}).color || '#E4FAAE'});
+const between = (p, f) => (p.who === f && p.to.includes('You')) || (p.who === 'You' && p.to.includes(f));
 const person = st.person || 'You';
 const deck = st.deck || {};
 
@@ -2521,17 +2593,24 @@ const ago = (ts) => { const m = Math.floor((Date.now() - ts) / 60000); return m 
 const clock = (ts) => new Date(ts).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
 const where = (p) => p.c.map((id) => (circles.find((c) => c.id === id) || {}).name).filter(Boolean).concat(p.to.map((n) => p.who === 'You' ? 'To ' + label(n) : 'Just to you')).join(', ');
 
-// reactions, Slack style: pick one and the picker closes; tap a pill to add or remove yours
+// reactions, Slack style: emoji or a sticker; pick one and the picker closes
+const stickers = STICKERS.concat(st.stickers || []);
+const art = (k) => k.startsWith('s:') ? (stickers.find((x) => 's:' + x.id === k) || STICKERS[0]).src : '';
 const reactions = (p) => {
- const own = mine[p.id] || [];
+ const own = () => (this.state.mine || {})[p.id] || [];
  const names = {};
  Object.keys(p.r).forEach((e) => { if (p.r[e].length) names[e] = p.r[e].slice(); });
- own.forEach((e) => (names[e] = names[e] || []).push('You'));
- const set = (list) => up({mine: Object.assign({}, mine, {[p.id]: list}), picking:null});
- const flip = (e) => () => set(own.includes(e) ? own.filter((x) => x !== e) : own.concat(e));
+ own().forEach((e) => (names[e] = names[e] || []).push('You'));
+ const set = (list) => up({mine: Object.assign({}, this.state.mine, {[p.id]: list}), picking:null});
+ const add = (e) => { if (!own().includes(e)) this.bump = p.id + '|' + e; set(own().includes(e) ? own() : own().concat(e)); };
+ const flip = (e) => () => own().includes(e) ? set(own().filter((x) => x !== e)) : add(e);
+ const on = (e) => own().includes(e);
  return {
-  list: Object.keys(names).map((e) => ({t: e + ' ' + names[e].length, names: names[e].map((n) => n === 'You' ? 'You' : label(n)).join(', '), on: own.includes(e), tap: flip(e), bg: own.includes(e) ? '#E4FAAE' : '#F1F3EC', line: own.includes(e) ? '#8DBB2B' : 'transparent'})),
-  choices: EMOJI.map((e) => ({t:e, on: own.includes(e), bg: own.includes(e) ? '#E4FAAE' : 'transparent', tap: () => set(own.includes(e) ? own : own.concat(e))}))};
+  list: Object.keys(names).filter((e) => !e.startsWith('s:') || stickers.some((x) => 's:' + x.id === e)).map((e) => ({key: p.id + '|' + e, img: art(e), ch: art(e) ? '' : e, n: names[e].length, names: names[e].map((n) => n === 'You' ? 'You' : label(n)).join(', '), on: on(e), tap: flip(e), bg: on(e) ? '#E4FAAE' : '#F1F3EC', line: on(e) ? '#8DBB2B' : 'transparent'})),
+  choices: EMOJI.map((e) => ({t:e, on: on(e), bg: on(e) ? '#E4FAAE' : 'transparent', tap: () => add(e)})),
+  stickers: stickers.map((x, i) => ({src: x.src, label: 'Sticker ' + x.id, on: on('s:' + x.id), bg: on('s:' + x.id) ? '#E4FAAE' : 'transparent', tap: () => add('s:' + x.id),
+   remove: (ev) => { ev.preventDefault(); if (i >= STICKERS.length && confirm('Delete this sticker?')) up({stickers: (this.state.stickers || []).filter((y) => y.id !== x.id)}); }})),
+  make: (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; shrink(f, 128, 'image/png').then((s) => { const id = 'me' + Date.now(); up({stickers: (this.state.stickers || []).concat({id, src:s})}); add('s:' + id); }, () => toast('Could not read that image')); }};
 };
 const picker = (key) => () => up({picking: this.state.picking === key ? null : key});
 
@@ -2539,14 +2618,14 @@ const openPost = (p, i) => () => { if (Date.now() - swiped < 350) return;
  if (p.once) { if (opened[p.id]) return; up({viewer:{id:p.id, i:0, once:true}, picking:null, opened: Object.assign({}, opened, {[p.id]:true})}); }
  else up({viewer:{id:p.id, i}, picking:null, sheet:null}); };
 
-const cards = posts.filter((p) => !inCircle || p.c.includes(circle.id)).map((p) => {
+const cards = posts.filter((p) => inCircle ? p.c.includes(circle.id) : friend ? between(p, friend) : true).map((p) => {
  const n = p.srcs.length, i = (deck[p.id] || 0) % n, r = reactions(p);
  return {who:label(p.who), initial:label(p.who)[0], avatar: p.who === 'You' ? me.photo : '', meta: where(p) + ' · ' + ago(p.ts), cap:p.cap, once:p.once,
-  src: src(p.srcs[i]), under: src(p.srcs[(i+1) % n]), under2: src(p.srcs[(i+2) % n]), many: n > 1, h: n > 1 ? 'calc(100% - 18px)' : '100%', count: p.once ? n + ' photos' : (i+1) + '/' + n,
+  src: src(p.srcs[i]), under: src(p.srcs[(i+1) % n]), under2: src(p.srcs[(i+2) % n]), many: n > 1, stackH: n > 1 ? 340 : 370, stackM: n > 1 ? '8px 12px 14px' : '0', r: 16, edge: n > 1 ? '3px solid #fff' : '0', count: p.once ? n + ' photos' : (i+1) + '/' + n,
   label: p.once ? 'View-once photo' : 'Photo from ' + label(p.who), filter: p.once ? 'blur(30px) brightness(.6)' : 'none', onceText: opened[p.id] ? 'Opened' : 'Tap to view once',
-  swipe: swiper((dir) => { if (!p.once && n > 1) up({deck: Object.assign({}, this.state.deck, {[p.id]: (i + dir + n) % n})}); else render(); }),
-  plant: () => up({tab:'Plants', person:p.who, circle:null, picking:null}), open: openPost(p, i),
-  pills: r.list, choices: r.choices, picking: st.picking === p.id, toggle: picker(p.id)};
+  swipe: swiper(!p.once && n > 1 && ((dir) => up({deck: Object.assign({}, this.state.deck, {[p.id]: (i + 1) % n})})), true),
+  plant: () => up({tab:'Plants', person:p.who, circle:null, friend:null, picking:null}), open: openPost(p, i),
+  pills: r.list, choices: r.choices, stickers: r.stickers, make: r.make, picking: st.picking === p.id, toggle: picker(p.id)};
 });
 
 // full screen photo with its details
@@ -2555,8 +2634,8 @@ let v = null;
 if (vp) { const n = vp.srcs.length, i = vs.i % n, r = reactions(vp), d = new Date(vp.ts);
  v = {who: label(vp.who), initial: label(vp.who)[0], avatar: vp.who === 'You' ? me.photo : '', when: dayName(vp.ts) + ', ' + clock(vp.ts) + (d.getFullYear() !== new Date().getFullYear() ? ', ' + d.getFullYear() : ''), where: where(vp),
   src: src(vp.srcs[i]), many: n > 1, count: (i+1) + '/' + n, cap: vp.cap, note: vs.once ? 'View once. It cannot be opened again after you close it.' : '',
-  swipe: swiper((dir) => { if (n > 1) up({viewer: Object.assign({}, vs, {i: (i + dir + n) % n})}); else render(); }),
-  who_reacted: r.list, quiet: !r.list.length, choices: r.choices, picking: st.picking === 'v', toggle: picker('v')};
+  swipe: swiper(n > 1 && ((dir) => up({viewer: Object.assign({}, vs, {i: (i + dir + n) % n})}))),
+  who_reacted: r.list, quiet: !r.list.length, choices: r.choices, stickers: r.stickers, make: r.make, picking: st.picking === 'v', toggle: picker('v')};
 }
 
 // plant: this person's photos grouped by day
@@ -2567,18 +2646,16 @@ all.filter((p) => p.who === person && !p.once).sort((a, b) => b.ts - a.ts).forEa
 const shapes = [null,
  [[0,0,156]],
  [[-28,-22,116],[38,36,92]],
- [[-28,-28,108],[46,6,86],[-14,58,76]],
- [[-36,-44,100],[50,-24,80],[-44,48,80],[36,46,96]],
- [[0,0,98],[-52,-66,80],[52,-64,72],[-54,64,72],[50,66,82]]];
-const half = [0,78,82,96,96,108];
+ [[-28,-28,108],[46,6,86],[-14,58,76]]];
+const half = [0,78,82,96];
 const s = Math.min(1, (innerWidth - 32) / 358), R = Math.round;
 const vineW = R(358 * s), mid = vineW / 2;
 let y = 0;
-const pts = days.map((d, i) => { const h = half[Math.min(5, d.photos.length)]; y += h + (i ? 28 : 20); const p = {x: R((i % 2 ? 253 : 105) * s), y: R(y * s)}; y += h; return p; });
+const pts = days.map((d, i) => { const h = half[Math.min(3, d.photos.length)]; y += h + (i ? 28 : 20); const p = {x: R((i % 2 ? 253 : 105) * s), y: R(y * s)}; y += h; return p; });
 const vineH = R((y + 70) * s);
 const stem = 'M' + mid + ' 0' + pts.map((p, i) => { const q = i ? pts[i-1] : {x:mid, y:0}; const m = (p.y - q.y) / 2; return ' C' + q.x + ' ' + (q.y + m) + ' ' + p.x + ' ' + (p.y - m) + ' ' + p.x + ' ' + p.y; }).join('') + ' S' + mid + ' ' + (vineH - 40) + ' ' + mid + ' ' + (vineH - 5);
-const buds = days.flatMap((d, i) => { const total = d.photos.length, shown = Math.min(5, total);
- return d.photos.slice(0, shown).map((m, j) => { const [dx, dy, size] = shapes[shown][j]; const more = total > 5 && j === 4 ? '+' + (total - 4) : '';
+const buds = days.flatMap((d, i) => { const total = d.photos.length, shown = Math.min(3, total);
+ return d.photos.slice(0, shown).map((m, j) => { const [dx, dy, size] = shapes[shown][j]; const more = total > 3 && j === 2 ? '+' + (total - 2) : '';
   return {src: m.src, more, label: more ? 'See all ' + total + ' photos' : 'Open photo', size: R(size * s), x: R(pts[i].x + (dx - size/2) * s), y: R(pts[i].y + (dy - size/2) * s), open: more ? () => up({sheet:'day', day:d.day}) : m.open}; }); });
 const labels = days.map((d, i) => ({day:d.day, n: d.photos.length + (d.photos.length === 1 ? ' photo' : ' photos'), w: R(120 * s), x: R((i % 2 ? 8 : 228) * s), y: pts[i].y - 18}));
 const sprigs = pts.slice(1).map((p, i) => ({x: R(mid - 17 + (i % 2 ? -18 : 18) * s), y: R((p.y + pts[i].y) / 2) - 10, r: i % 2 ? 20 : -75}));
@@ -2593,37 +2670,54 @@ const targets = st.targets || [];
 const target = (key, name) => { const on = targets.includes(key); return {name, on, bg: on ? '#C8F560' : '#fff', mark: on ? '✓' : '○', tap: () => up({targets: on ? targets.filter((x) => x !== key) : targets.concat(key)})}; };
 const toC = circles.filter((c) => targets.includes('c' + c.id)).map((c) => c.id);
 const toF = friends.filter((f) => targets.includes('f' + f));
-const reset = {camera:false, shooting:false, picks:[], cur:0, cap:'', once:false, sending:false, targets:[]};
+const reset = {direct:null, camera:false, shooting:false, picks:[], cur:0, cap:'', once:false, sending:false, targets:[]};
 const addPhotos = (list) => { const now = this.state.picks || [], room = MAX - now.length; if (list.length > room) toast('You can send up to ' + MAX + ' photos at once'); if (room > 0) up({picks: now.concat(list.slice(0, room)), cur: now.length, shooting:false}); };
 
 // sheets
+const nameOf = (key) => !key ? '' : key[0] === 'c' ? (circles.find((c) => 'c' + c.id === key) || {}).name || '' : label(key.slice(1));
+const shoot = (key) => up(Object.assign({}, reset, {camera:true, direct:key || null, targets: key ? [key] : []}));
+const send = () => { if (!picks.length || !(toC.length + toF.length)) return; const d = st.direct;
+ this.fresh = true; if (d) toast('Sent to ' + nameOf(d));
+ up(Object.assign({added: [{id:'u' + Date.now(), who:'You', c:toC, to:toF, srcs:picks, cap:this.state.cap || '', ts:Date.now(), once:!!st.once, r:{}}].concat(added)}, d ? {} : {tab:'Feed', circle:null, friend:null}, reset)); };
 const draft = st.draft || {};
 const setDraft = (o) => up({draft: Object.assign({}, this.state.draft, o)});
 const closeSheet = () => up({sheet:null, draft:null});
 const nickSheet = (name, from) => () => up({sheet:'nick', draft:{who:name, name: nicks[name] || '', from}});
 const sheetCircle = circles.find((c) => c.id === draft.id);
-const members = st.sheet === 'invite' && sheetCircle ? sheetCircle.members : draft.members || [];
+const members = st.sheet !== 'new' && sheetCircle ? sheetCircle.members : draft.members || [];
 const patchCircle = (id, o) => up({circles: (this.state.circles || CIRCLES).map((c) => c.id === id ? Object.assign({}, c, o) : c)});
 const memberRows = friends.map((name) => { const on = members.includes(name); const next = on ? members.filter((x) => x !== name) : members.concat(name);
- return Object.assign(face(name), {name: label(name), on, btn: on ? '✓ Added' : 'Add', label: (on ? 'Remove ' : 'Add ') + label(name), bg: on ? '#E4FAAE' : '#14231F', fg: on ? '#14231F' : '#fff',
-  tap: () => st.sheet === 'invite' ? patchCircle(draft.id, {members: next}) : setDraft({members: next}), nick: nickSheet(name, draft.id), nickLabel: 'Nickname for ' + label(name)}); });
+ return Object.assign(face(name), {name: label(name), on, ring: on ? '#8DBB2B' : '#fff', btn: on ? '✓ Added' : 'Add', label: (on ? 'Remove ' : 'Add ') + label(name), bg: on ? '#E4FAAE' : '#14231F', fg: on ? '#14231F' : '#fff',
+  tap: () => st.sheet === 'invite' ? patchCircle(draft.id, {members: next}) : setDraft({members: next}), }); });
 const circleName = (sheetCircle || {}).name || 'my circle';
 const link = location.href.split(/[?#]/)[0] + '?join=' + encodeURIComponent(circleName) + '&by=' + encodeURIComponent(me.name === 'You' ? 'A friend' : me.name);
 const inviteText = 'Join my circle "' + circleName + '" on Roll';
 const copyLink = () => navigator.clipboard.writeText(link).then(() => toast('Link copied'), () => toast(link));
 let qr = '';
-if (st.sheet === 'invite') { const q = qrcode(0, 'M'); q.addData(link); q.make(); qr = q.createDataURL(5, 2); }
+if (st.sheet === 'qr') { const q = qrcode(0, 'M'); q.addData(link); q.make(); qr = q.createDataURL(5, 2); }
+const filter = st.filter || 'All';
+const latest = (list) => { const p = list[0]; const n = list.reduce((k, x) => k + x.srcs.length, 0); const shown = list.find((x) => !x.once);
+ return {ts: p ? p.ts : 0, thumb: shown ? src(shown.srcs[0]) : '', info: p ? n + (n === 1 ? ' photo' : ' photos') + ' · ' + ago(p.ts) : ''}; };
+const rows = (filter === 'Friends' ? [] : circles.map((c) => { const l = latest(posts.filter((p) => p.c.includes(c.id))); const m = c.members.length;
+  return Object.assign(look(c), {group:true, solo:false, name:c.name, ts:l.ts || c.id, thumb:l.thumb, sub: 'Circle of ' + (m + 1) + (l.info ? ' · ' + l.info : ''), open: () => up({circle:c.id, friend:null, picking:null})}); }))
+ .concat(filter === 'Circles' ? [] : friends.map((f) => { const l = latest(posts.filter((p) => between(p, f)));
+  return {group:false, solo:true, i: label(f)[0], name: label(f), ts:l.ts, thumb:l.thumb, sub: l.info || 'Send the first photo', open: () => up({friend:f, circle:null, picking:null})}; }))
+ .sort((x, y) => y.ts - x.ts);
+const th = inCircle ? look(circle) : friend ? {i: label(friend)[0]} : look(sheetCircle);
+const picked = draft.icon || 0;
 const dayOpen = days.find((d) => d.day === st.day);
 const dark = tab === 'Plants' && !grid;
 const openInvite = (id) => { const c = (this.state.circles || CIRCLES).find((x) => x.id === id); up({sheet:'invite', draft:{id, name:c.name}}); };
+const isLive = (s) => s === 'invite';
 
 return {
-showCards: tab === 'Feed' || inCircle, inCircle, title: inCircle ? circle.name : 'Feed', back: () => up({circle:null, picking:null}), cards, empty: !cards.length,
-headFaces: inCircle ? circle.members.slice(0,4).map(face) : [], manage: () => openInvite(circle.id),
-isList: tab === 'Circles' && !inCircle,
-circles: circles.map((c) => { const count = posts.filter((p) => p.c.includes(c.id)).reduce((n, p) => n + p.srcs.length, 0); return {name:c.name, count: count + (count === 1 ? ' photo' : ' photos'), faces: c.members.slice(0,3).map(face), open: () => up({circle:c.id, picking:null})}; }),
-newCircle: () => up({sheet:'new', draft:{name:'', members:[]}}),
-shoot: () => up(Object.assign({}, reset, {camera:true})),
+showCards: tab === 'Feed' || inThread, inThread, isGroup: inCircle, isFriend: !!friend, isFeed: tab === 'Feed', th, title: inCircle ? circle.name : friend ? label(friend) : 'Feed', back: () => up({circle:null, friend:null, picking:null}), cards, empty: !cards.length,
+emptyText: friend ? 'Nothing between you two yet. Tap the camera below to send the first one.' : 'No photos here yet. Tap the camera below to send the first one.',
+memberText: inCircle ? (circle.members.length ? 'You, ' + circle.members.map(label).join(', ') : 'Only you so far') : '',
+manage: () => openInvite(circle.id), editFriend: nickSheet(friend),
+isList: tab === 'Circles' && !inThread, rows,
+filters: ['All','Circles','Friends'].map((name) => ({name, on: filter === name, bg: filter === name ? '#fff' : 'transparent', shadow: filter === name ? '0 2px 8px rgba(20,35,31,.18)' : 'none', tap: () => up({filter:name})})),
+newCircle: () => up({sheet:'new', draft:{name:'', members:[], icon: 3}}),
 isPlant: tab === 'Plants', plantTitle: label(person), sub: person === 'You' ? me.bio : nicks[person] ? 'Real name: ' + person : '',
 editText: person === 'You' ? 'Edit profile' : nicks[person] ? 'Edit nickname' : 'Add nickname',
 editPerson: person === 'You' ? () => up({sheet:'profile', draft:{name:me.name, bio:me.bio, photo:me.photo}}) : nickSheet(person),
@@ -2631,8 +2725,8 @@ buds, labels, sprigs, stem, vineW, vineH, cols, grid, vine: !grid, flipView: () 
 flipIcon: grid ? 'M12 21V9M12 13C7 13 5 10 5 6c5 0 7 2 7 7zM12 10c0-4 3-6 7-6 0 4-2 6-7 6z' : 'M4 4h7v9H4zM14 4h6v5h-6zM14 12h6v8h-6zM4 16h7v4H4z',
 people: ['You'].concat(friends).map((name) => ({name:label(name), tap: () => up({person:name}), bg: person === name ? '#C8F560' : (grid ? '#EDEFE8' : 'rgba(255,255,255,.14)'), fg: person === name || grid ? '#14231F' : '#fff'})),
 showTabs: !st.camera,
-navBg: dark ? '#FBFBF7' : '#14231F',
-tabs: ['Feed','Circles','Plants'].map((name) => ({name, bg: tab === name ? (dark ? '#14231F' : '#C8F560') : 'transparent', fg: tab === name ? (dark ? '#C8F560' : '#14231F') : (dark ? '#14231F' : '#fff'), go: () => up({tab:name, circle:null, person:'You', picking:null})})),
+navBg: dark ? 'rgba(251,251,247,.88)' : 'rgba(20,35,31,.86)',
+tabs: ['Feed','Circles','Plants'].map((name) => ({name, cam: name === 'Circles' && tab === 'Circles', text: !(name === 'Circles' && tab === 'Circles'), label: inCircle ? 'Send a photo to ' + circle.name : friend ? 'Send a photo to ' + label(friend) : 'Take a photo', bg: tab === name ? (dark ? '#14231F' : '#C8F560') : 'transparent', fg: tab === name ? (dark ? '#C8F560' : '#14231F') : (dark ? '#14231F' : '#fff'), go: name === 'Circles' && tab === 'Circles' ? () => shoot(inCircle ? 'c' + circle.id : friend ? 'f' + friend : null) : () => up({tab:name, circle:null, friend:null, person:'You', picking:null})})),
 
 isCamera: !!st.camera, isCapture: capture, isPreview: !capture && !st.sending, isSendTo: !capture && !!st.sending,
 viewfinder: src(nextSample), taken: picks.length ? picks.length + ' taken' : '',
@@ -2643,27 +2737,33 @@ pick: (e) => { const files = [...e.target.files]; e.target.value = ''; if (!file
 discard: () => up(reset), addMore: () => up({shooting:true}),
 removeOne: () => { const left = picks.filter((_, i) => i !== cur); up({picks:left, cur: Math.max(0, cur - 1)}); },
 previewSrc: src(picks[cur]), previewCount: picks.length > 1 ? (cur+1) + '/' + picks.length : '',
-previewSwipe: swiper((dir) => up({cur: (cur + dir + picks.length) % picks.length})),
+previewSwipe: swiper(picks.length > 1 && ((dir) => up({cur: (cur + dir + picks.length) % picks.length}))),
 thumbs: picks.map((p, i) => ({src: src(p), on: i === cur, line: i === cur ? '#C8F560' : 'transparent', label: 'Photo ' + (i+1), tap: () => up({cur:i})})),
 cap: st.cap || '', typeCap: (e) => up({cap: e.target.value}), once: !!st.once, toggleOnce: () => up({once: !st.once}), onceBg: st.once ? '#FF9F0A' : 'transparent',
-next: () => up({sending:true}), editAgain: () => up({sending:false}),
+directName: nameOf(st.direct), nextLabel: st.direct ? 'Send' : 'Choose who gets it', changeTo: () => up({direct:null, sending:true}),
+next: () => st.direct ? send() : up({sending:true}), editAgain: () => up({sending:false}),
 circleTargets: circles.map((c) => target('c' + c.id, c.name)), friendTargets: friends.map((f) => target('f' + f, label(f))),
 sendText: toC.length + toF.length ? 'Send' + (picks.length > 1 ? ' ' + picks.length + ' photos' : '') : 'Pick a circle or friend',
-send: () => { if (!picks.length || !(toC.length + toF.length)) return; up(Object.assign({added: [{id:'u' + Date.now(), who:'You', c:toC, to:toF, srcs:picks, cap:this.state.cap || '', ts:Date.now(), once:!!st.once, r:{}}].concat(added), tab:'Feed', circle:null}, reset)); },
+send,
 
 viewing: !!v, v, close: () => up({viewer:null, picking:null}),
 
-sheet: st.sheet, closeSheet, isProfile: st.sheet === 'profile', isNick: st.sheet === 'nick', isNew: st.sheet === 'new', isInvite: st.sheet === 'invite', isJoin: st.sheet === 'join', isDay: st.sheet === 'day',
-sheetTitle: {profile:'Edit profile', nick:'Nickname', new:'New circle', invite:'Invite to ' + circleName, join:'You are invited', day:st.day}[st.sheet] || '',
+sheet: st.sheet === 'new' ? null : st.sheet, closeSheet, isProfile: st.sheet === 'profile', isNick: st.sheet === 'nick', isNew: st.sheet === 'new', isInvite: isLive(st.sheet), isReady: st.sheet === 'ready', isQr: st.sheet === 'qr',
+circleName, readyText: members.length ? members.map(label).join(', ') + (members.length === 1 ? ' is' : ' are') + ' in.' : 'It is just you for now.',
+inRows: memberRows.filter((m) => m.on), outRows: memberRows.filter((m) => !m.on), hasMembers: members.length > 0, hasOthers: members.length < friends.length,
+showQr: () => up({sheet:'qr', draft: Object.assign({}, draft, {from: st.sheet})}), qrBack: () => up({sheet: draft.from}),
+draftEmoji: ICONS[picked][0], draftColor: ICONS[picked][1], icons: ICONS.map(([emoji], i) => ({emoji, on: i === picked, bg: i === picked ? ICONS[i][1] : 'transparent', tap: () => setDraft({icon:i})})),
+createText: members.length ? 'Create with ' + members.length + (members.length === 1 ? ' friend' : ' friends') : 'Create circle', isJoin: st.sheet === 'join', isDay: st.sheet === 'day',
+sheetTitle: {profile:'Edit profile', nick:'Nickname', invite:'Circle details', ready:'', qr:'QR code', join:'You are invited', day:st.day}[st.sheet] || '',
 draftName: draft.name || '', draftBio: draft.bio || '', draftPhoto: draft.photo || '', draftInitial: (draft.name || 'Y')[0],
 typeName: (e) => setDraft({name: e.target.value}), typeBio: (e) => setDraft({bio: e.target.value}),
 pickAvatar: (e) => { const f = e.target.files[0]; if (f) shrink(f, 320).then((photo) => setDraft({photo}), () => toast('Could not read that image')); e.target.value = ''; },
 saveProfile: () => { const d = this.state.draft; up({profile: {name: d.name.trim() || 'You', bio: d.bio.trim(), photo: d.photo}, sheet:null, draft:null}); },
 realName: draft.who, hasNick: !!nicks[draft.who],
-saveNick: () => { const d = this.state.draft, next = Object.assign({}, nicks), name = d.name.trim(); if (name) next[d.who] = name; else delete next[d.who]; up({nicks:next, sheet:null, draft:null}); if (d.from !== undefined) openInvite(d.from); },
-removeNick: () => { const next = Object.assign({}, nicks); delete next[draft.who]; up({nicks:next, sheet:null, draft:null}); if (draft.from !== undefined) openInvite(draft.from); },
+saveNick: () => { const d = this.state.draft, next = Object.assign({}, nicks), name = d.name.trim(); if (name) next[d.who] = name; else delete next[d.who]; up({nicks:next, sheet:null, draft:null}); },
+removeNick: () => { const next = Object.assign({}, nicks); delete next[draft.who]; up({nicks:next, sheet:null, draft:null}); },
 memberRows,
-createCircle: () => { const d = this.state.draft, name = d.name.trim(); if (!name) return toast('Give the circle a name'); const id = Date.now(); up({circles: circles.concat({id, name, members: d.members}), tab:'Circles', circle:id}); openInvite(id); },
+createCircle: () => { const d = this.state.draft, name = d.name.trim(); if (!name) return toast('Give the circle a name'); const id = Date.now(); const [emoji, color] = ICONS[d.icon || 0]; up({circles: circles.concat({id, name, emoji, color, members: d.members}), tab:'Circles', circle:id, friend:null, sheet:'ready', draft:{id, name}}); },
 rename: (e) => { const name = e.target.value; setDraft({name}); if (name.trim()) patchCircle(draft.id, {name: name.trim()}); },
 qr, waUrl: 'https://wa.me/?text=' + encodeURIComponent(inviteText + ' ' + link), copyLink,
 shareLink: () => { if (navigator.share) navigator.share({title:'Roll', text:inviteText, url:link}).catch((e) => { if (e.name !== 'AbortError') copyLink(); }); else copyLink(); },
@@ -2692,15 +2792,35 @@ function build(node,s,out){
  }
  node.childNodes.forEach(c=>build(c,s,el));out.append(el);
 }
-let last='';
+let last='',seen={};
 const keep={};
+const play=(sel,frames,opt)=>{if(!calm)root.querySelectorAll(sel).forEach((e,i)=>e.animate(frames,typeof opt==='function'?opt(i):opt))};
+const ease='cubic-bezier(.2,.8,.2,1)',spring='cubic-bezier(.3,1.5,.5,1)';
+function animate(){
+ const st=app.state,now={screen:[st.tab,st.circle,st.friend,st.camera,st.sending].join(),sheet:st.sheet,viewer:st.viewer&&st.viewer.id,picking:st.picking,plant:st.tab==='Plants'&&!st.grid?st.person||'You':''};
+ const changed=k=>now[k]!==seen[k];
+ if(changed('screen'))play('.screen',[{opacity:0,transform:'translateX(18px)'},{opacity:1,transform:'none'}],{duration:240,easing:ease});
+ if(changed('screen'))play('.camnav',[{transform:'scale(.5) rotate(-20deg)'},{transform:'none'}],{duration:380,easing:spring});
+ if(changed('sheet')&&st.sheet&&st.sheet!=='new'){play('.sheet',[{transform:'translateY(100%)'},{transform:'none'}],{duration:280,easing:ease});play('.shade',[{opacity:0},{opacity:1}],{duration:200});play('.hero',[{transform:'scale(0) rotate(-25deg)'},{transform:'none'}],{duration:520,delay:140,easing:spring,fill:'backwards'})}
+ if(changed('viewer')&&st.viewer)play('.viewer',[{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],{duration:220,easing:ease});
+ if(changed('picking')&&st.picking)play('.pop',[{opacity:0,transform:'translateY(8px) scale(.8)'},{opacity:1,transform:'none'}],{duration:220,easing:spring});
+ if(changed('plant')&&now.plant){play('.bud',[{transform:'scale(0)'},{transform:'none'}],i=>({duration:380,delay:Math.min(i,12)*55,easing:spring,fill:'backwards'}));
+  if(!calm)root.querySelectorAll('.stem').forEach(p=>{const n=p.getTotalLength();p.animate([{strokeDasharray:n,strokeDashoffset:n},{strokeDasharray:n,strokeDashoffset:0}],{duration:900,easing:'ease-out'})})}
+ if(app.fresh){app.fresh=false;play('article:first-of-type',[{opacity:0,transform:'translateY(-30px) scale(.94)'},{opacity:1,transform:'none'}],{duration:420,delay:120,easing:spring,fill:'backwards'})}
+ if(app.slide){play('.viewer .swipe img, .screen .swipe:not(article button) img',[{opacity:0,transform:'translateX('+app.slide*60+'%)'},{opacity:1,transform:'none'}],{duration:220,easing:ease});app.slide=0}
+ if(app.bump){const el=[...root.querySelectorAll('[data-r]')].reverse().find(e=>e.dataset.r===app.bump);
+  if(el&&!calm){el.animate([{transform:'scale(.6)'},{transform:'scale(1.25)'},{transform:'none'}],{duration:360,easing:'ease-out'});
+   const r=el.getBoundingClientRect(),f=document.createElement('span'),pic=el.querySelector('img');if(pic){const c=pic.cloneNode();c.style.cssText='width:34px;height:34px';f.append(c)}else f.textContent=app.bump.split('|')[1];f.style.cssText='position:fixed;z-index:9;pointer-events:none;font-size:28px;left:'+r.left+'px;top:'+r.top+'px';document.body.append(f);
+   f.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-70px) scale(1.5) rotate(12deg)'}],{duration:650,easing:'ease-out'}).onfinish=()=>f.remove()}
+  app.bump=''}
+ seen=now}
 function render(){
- const st=app.state,key=[st.tab,st.circle,st.camera,st.person,st.grid,st.sheet,st.viewer&&st.viewer.id].join();
+ const st=app.state,key=[st.tab,st.circle,st.friend,st.filter,st.camera,st.person,st.grid,st.sheet,st.viewer&&st.viewer.id].join();
  root.querySelectorAll('[data-k]').forEach(e=>keep[e.dataset.k]=[e.scrollTop,e.scrollLeft]);
  const v=app.renderVals(),f=document.createDocumentFragment();T.childNodes.forEach(c=>build(c,v,f));root.replaceChildren(f);
  root.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k,p=keep[k];if(p&&(key===last||k==='people'))[e.scrollTop,e.scrollLeft]=p});
  document.querySelector('meta[name=theme-color]').content=st.viewer||st.camera?'#000000':st.tab==='Plants'&&!st.grid?'#14231F':'#FBFBF7';
- last=key;
+ last=key;animate();
 }
 let width=innerWidth;addEventListener('resize',()=>{if(innerWidth!==width){width=innerWidth;render()}});
 // opened from an invite link
